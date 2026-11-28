@@ -6,9 +6,10 @@
     <title>Uncle Dad's Music Festival • Song of the Day</title>
     <style>
         :root {
-            --bg-night: #0b0f19;
-            --stage-surface: #141b2d;
-            --stage-card: #1d263b;
+            --bg-night: #090d16;
+            --stage-surface: #121929;
+            --stage-card: #1a2338;
+            --stage-card-elevated: #222d47;
             --sunset-amber: #f59e0b;
             --festival-coral: #f97316;
             --stage-gold: #fde047;
@@ -16,75 +17,83 @@
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border: rgba(245, 158, 11, 0.25);
+            --border-subtle: rgba(255, 255, 255, 0.1);
         }
 
         * { box-sizing: border-box; }
         body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg-night) 65%);
+            background:
+                radial-gradient(circle at 15% 0%, rgba(249, 115, 22, 0.18), transparent 45%),
+                radial-gradient(circle at 85% 5%, rgba(20, 184, 166, 0.14), transparent 40%),
+                radial-gradient(circle at top, #1e1b4b 0%, var(--bg-night) 68%);
             color: var(--text-main);
             margin: 0;
-            padding: 1rem;
+            padding: 0.85rem;
             padding-bottom: 4rem;
             min-height: 100vh;
         }
 
         .festival-shell {
             max-width: 660px;
-            margin: auto;
+            margin: 0 auto;
             background: var(--stage-surface);
-            border-radius: 1rem;
-            border: 2px solid var(--border);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+            border-radius: 1.1rem;
+            border: 1.5px solid var(--border);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.68);
             overflow: hidden;
+            transition: max-width 0.2s ease;
         }
 
         .wristband-bar {
             background: linear-gradient(90deg, var(--festival-coral), var(--sunset-amber), var(--teal-pass));
             color: #090d16;
-            padding: 0.55rem 1rem;
+            padding: 0.6rem 1.1rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 0.5rem;
             font-weight: 800;
             font-size: 0.8rem;
             letter-spacing: 0.04em;
             text-transform: uppercase;
         }
         .reset-pill {
-            background: rgba(9, 13, 22, 0.85);
+            background: rgba(9, 13, 22, 0.88);
             color: var(--stage-gold);
-            border: none;
-            padding: 0.25rem 0.65rem;
+            border: 1px solid rgba(253, 224, 71, 0.25);
+            padding: 0.28rem 0.7rem;
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
             cursor: pointer;
+            white-space: nowrap;
         }
         .reset-pill:hover { background: #000; }
 
         .header-banner {
-            padding: 1.2rem 1.2rem 0.6rem 1.2rem;
+            padding: 1.25rem 1.25rem 0.55rem 1.25rem;
             text-align: center;
         }
         .stage-badge {
             display: inline-block;
-            background: rgba(245, 158, 11, 0.15);
+            background: rgba(245, 158, 11, 0.14);
             color: var(--sunset-amber);
-            border: 1px solid var(--sunset-amber);
-            padding: 0.2rem 0.65rem;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            padding: 0.22rem 0.72rem;
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 800;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.45rem;
         }
         h1 {
             margin: 0;
-            font-size: 1.45rem;
+            font-size: 1.5rem;
+            line-height: 1.2;
             letter-spacing: -0.02em;
-            background: linear-gradient(90deg, #fff, var(--stage-gold));
+            background: linear-gradient(90deg, #ffffff 0%, var(--stage-gold) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -92,59 +101,80 @@
         .nav-tabs {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 0.4rem;
-            padding: 0.8rem 1.2rem;
+            gap: 0.45rem;
+            padding: 0.85rem 1.25rem 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
         }
         .nav-tab {
             background: var(--stage-card);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-subtle);
             color: var(--text-muted);
-            padding: 0.58rem 0.2rem;
-            border-radius: 0.6rem;
+            padding: 0.62rem 0.25rem;
+            border-radius: 0.65rem;
             font-weight: 700;
             font-size: 0.78rem;
             cursor: pointer;
             text-align: center;
-            transition: all 0.15s;
+            transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+        }
+        .nav-tab:hover {
+            color: var(--text-main);
+            border-color: rgba(245, 158, 11, 0.4);
         }
         .nav-tab.active {
             background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
             color: #090d16;
             border-color: var(--stage-gold);
+            box-shadow: 0 6px 16px rgba(249, 115, 22, 0.25);
         }
 
-        .panel { display: none; padding: 0 1.2rem 1.2rem 1.2rem; }
+        .panel { display: none; padding: 1.15rem 1.25rem 1.35rem 1.25rem; }
         .panel.active { display: block; }
+
+        .stage-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        .stage-side-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
 
         .stage-card {
             background: var(--stage-card);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 0.85rem;
-            padding: 1rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.9rem;
+            padding: 1.05rem;
         }
         .track-meta-top {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            gap: 0.5rem;
-            margin-bottom: 0.6rem;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 0.75rem;
         }
         .track-title {
-            font-size: 1.12rem;
+            font-size: 1.15rem;
+            line-height: 1.25;
             font-weight: 800;
             color: #fff;
         }
         .yt-fallback-link {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: rgba(255, 255, 255, 0.07);
             color: var(--stage-gold);
             text-decoration: none;
             font-size: 0.75rem;
             font-weight: 700;
-            padding: 0.35rem 0.65rem;
-            border-radius: 0.4rem;
-            border: 1px solid rgba(253, 224, 71, 0.3);
+            padding: 0.4rem 0.7rem;
+            border-radius: 0.45rem;
+            border: 1px solid rgba(253, 224, 71, 0.32);
             white-space: nowrap;
+            transition: background 0.15s ease;
         }
         .yt-fallback-link:hover, .yt-fallback-link.highlighted {
             background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
@@ -157,10 +187,10 @@
             padding-bottom: 56.25%;
             height: 0;
             overflow: hidden;
-            border-radius: 0.6rem;
+            border-radius: 0.7rem;
             background: #000;
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            margin-bottom: 0.75rem;
+            border: 1px solid rgba(245, 158, 11, 0.32);
+            margin-bottom: 0.85rem;
         }
         .video-wrapper iframe,
         .video-wrapper #yt-player-host {
@@ -175,71 +205,80 @@
         .embed-error-banner {
             display: none;
             background: rgba(15, 23, 42, 0.96);
-            border: 1px solid rgba(249, 115, 22, 0.6);
-            border-radius: 0.6rem;
-            padding: 0.85rem;
-            margin-bottom: 0.75rem;
+            border: 1px solid rgba(249, 115, 22, 0.65);
+            border-radius: 0.7rem;
+            padding: 0.9rem 1rem;
+            margin-bottom: 0.85rem;
         }
         .embed-error-banner.visible { display: block; }
         .embed-error-title {
             font-weight: 800;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             color: var(--stage-gold);
             margin-bottom: 0.3rem;
         }
         .embed-error-msg {
-            font-size: 0.82rem;
+            font-size: 0.83rem;
             color: #cbd5e1;
-            margin-bottom: 0.65rem;
-            line-height: 1.35;
+            margin-bottom: 0.7rem;
+            line-height: 1.4;
         }
         .recovery-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 0.55rem;
             align-items: center;
         }
 
         .shoutout-box {
-            background: rgba(11, 15, 25, 0.6);
-            border-left: 3px solid var(--sunset-amber);
-            padding: 0.6rem 0.8rem;
-            border-radius: 0 0.4rem 0.4rem 0;
-            font-size: 0.88rem;
+            background: var(--stage-card-elevated);
+            border-left: 3.5px solid var(--sunset-amber);
+            padding: 0.75rem 0.9rem;
+            border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
+            font-size: 0.9rem;
+            line-height: 1.45;
             color: #e2e8f0;
-            margin-bottom: 0.9rem;
         }
 
+        .crowd-box {
+            background: var(--stage-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.9rem;
+            padding: 0.95rem 1rem;
+        }
         .crowd-label {
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 0.4rem;
+            color: var(--sunset-amber);
+            font-weight: 800;
+            margin-bottom: 0.55rem;
         }
         .reaction-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.45rem;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.55rem;
         }
         .reaction-btn {
             background: var(--stage-surface);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid var(--border-subtle);
             color: #fff;
-            padding: 0.55rem 0.2rem;
-            border-radius: 0.55rem;
+            padding: 0.68rem 0.45rem;
+            border-radius: 0.65rem;
             font-weight: 800;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.35rem;
-            transition: transform 0.1s, border-color 0.15s;
+            gap: 0.4rem;
+            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
         }
-        .reaction-btn:hover { border-color: var(--sunset-amber); }
-        .reaction-btn:active { transform: scale(0.95); }
+        .reaction-btn:hover {
+            border-color: var(--sunset-amber);
+            background: var(--stage-card-elevated);
+        }
+        .reaction-btn:active { transform: scale(0.96); }
 
         .floating-emoji {
             position: fixed;
@@ -257,83 +296,102 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 0.6rem;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
         }
         .trivia-q {
-            font-size: 1.05rem;
+            font-size: 1.06rem;
             font-weight: 700;
-            margin-bottom: 0.9rem;
-            line-height: 1.4;
+            margin-bottom: 0.95rem;
+            line-height: 1.42;
         }
         .trivia-options {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.55rem;
         }
         .trivia-opt-btn {
             background: var(--stage-surface);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             color: #fff;
-            padding: 0.7rem 0.9rem;
-            border-radius: 0.55rem;
+            padding: 0.75rem 0.95rem;
+            border-radius: 0.6rem;
             text-align: left;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
         }
-        .trivia-opt-btn:hover:not(:disabled) { border-color: var(--sunset-amber); background: rgba(245, 158, 11, 0.1); }
+        .trivia-opt-btn:hover:not(:disabled) { border-color: var(--sunset-amber); background: rgba(245, 158, 11, 0.12); }
         .trivia-opt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
         .trivia-feedback {
-            margin-top: 0.85rem;
+            margin-top: 0.9rem;
             font-weight: 700;
             font-size: 0.9rem;
         }
 
         .section-heading {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             color: var(--sunset-amber);
             font-weight: 800;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.65rem;
         }
         .list-stack {
             display: flex;
             flex-direction: column;
-            gap: 0.55rem;
-            max-height: 320px;
+            gap: 0.6rem;
+            max-height: 360px;
             overflow-y: auto;
+            padding-right: 0.15rem;
         }
         .track-row {
             background: var(--stage-card);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 0.65rem;
-            padding: 0.65rem 0.8rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.7rem;
+            padding: 0.7rem 0.85rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.75rem;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .track-row:hover {
+            border-color: rgba(245, 158, 11, 0.45);
+            background: var(--stage-card-elevated);
         }
         .track-row-left {
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.75rem;
             min-width: 0;
         }
         .thumb-img {
-            width: 60px;
-            height: 40px;
-            border-radius: 0.35rem;
+            width: 64px;
+            height: 42px;
+            border-radius: 0.4rem;
             object-fit: cover;
             background: #000;
             flex-shrink: 0;
+        }
+        .theme-chip {
+            display: inline-block;
+            background: rgba(20, 184, 166, 0.14);
+            color: #5eead4;
+            border: 1px solid rgba(94, 234, 212, 0.25);
+            border-radius: 999px;
+            padding: 0.1rem 0.48rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-right: 0.3rem;
         }
         .action-btn {
             background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
             color: #090d16;
             border: none;
-            padding: 0.45rem 0.75rem;
-            border-radius: 0.45rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 0.5rem;
             font-weight: 800;
             font-size: 0.8rem;
             cursor: pointer;
@@ -344,40 +402,40 @@
             margin-top: 1rem;
             background: var(--stage-card);
             border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 0.9rem;
+            border-radius: 0.8rem;
+            padding: 0.95rem;
             display: flex;
             flex-direction: column;
-            gap: 0.55rem;
+            gap: 0.6rem;
         }
         .pitch-form input {
             background: var(--bg-night);
             border: 1px solid rgba(255, 255, 255, 0.15);
             color: #fff;
-            padding: 0.6rem 0.75rem;
-            border-radius: 0.45rem;
-            font-size: 0.88rem;
+            padding: 0.65rem 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
         }
 
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 0.6rem;
-            margin-bottom: 0.9rem;
+            gap: 0.65rem;
+            margin-bottom: 1rem;
         }
         .kpi-box {
             background: var(--stage-card);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 0.65rem;
-            padding: 0.75rem 0.85rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.7rem;
+            padding: 0.8rem 0.9rem;
         }
         .kpi-val {
-            font-size: 1.25rem;
+            font-size: 1.3rem;
             font-weight: 800;
             color: var(--stage-gold);
         }
         .kpi-lbl {
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -386,12 +444,33 @@
         .event-item {
             background: var(--stage-card);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 0.5rem;
-            padding: 0.5rem 0.7rem;
+            border-radius: 0.55rem;
+            padding: 0.55rem 0.75rem;
             font-size: 0.78rem;
             display: flex;
             justify-content: space-between;
             gap: 0.5rem;
+        }
+
+        @media (min-width: 780px) {
+            body { padding: 1.35rem; }
+            .festival-shell { max-width: 940px; }
+            .nav-tabs { gap: 0.6rem; padding: 0.9rem 1.5rem 1.1rem 1.5rem; }
+            .nav-tab { padding: 0.68rem 0.5rem; font-size: 0.84rem; }
+            .panel { padding: 1.35rem 1.5rem 1.55rem 1.5rem; }
+
+            #panel-stage.active .stage-layout {
+                grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+                align-items: start;
+                gap: 1.25rem;
+            }
+            .reaction-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.6rem;
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
         }
     </style>
 </head>
@@ -417,33 +496,42 @@
 
         <!-- MAIN STAGE -->
         <div id="panel-stage" class="panel active">
-            <div class="stage-card">
-                <div class="track-meta-top">
-                    <div class="track-title" id="player-title">Loading Headliner...</div>
-                    <a class="yt-fallback-link" id="player-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
-                </div>
+            <div class="stage-layout">
+                <div class="stage-card">
+                    <div class="track-meta-top">
+                        <div class="track-title" id="player-title">Loading Headliner...</div>
+                        <a class="yt-fallback-link" id="player-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
+                    </div>
 
-                <div class="video-wrapper">
-                    <div id="yt-player-host"></div>
-                </div>
+                    <div class="video-wrapper">
+                        <div id="yt-player-host"></div>
+                    </div>
 
-                <div class="embed-error-banner" id="embed-error-banner">
-                    <div class="embed-error-title" id="embed-error-title">Stage Embed Blocked</div>
-                    <div class="embed-error-msg" id="embed-error-msg">All embedded sources for this track were blocked. Open it directly on YouTube or jump to the next setlist track.</div>
-                    <div class="recovery-actions">
-                        <a class="yt-fallback-link highlighted" id="banner-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
-                        <button class="action-btn" onclick="playNextSetlistTrack()">⏭ Play Next Set</button>
+                    <div class="embed-error-banner" id="embed-error-banner">
+                        <div class="embed-error-title" id="embed-error-title">Stage Embed Blocked</div>
+                        <div class="embed-error-msg" id="embed-error-msg">All embedded sources for this track were blocked. Open it directly on YouTube or jump to the next setlist track.</div>
+                        <div class="recovery-actions">
+                            <a class="yt-fallback-link highlighted" id="banner-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
+                            <button class="action-btn" onclick="playNextSetlistTrack()">⏭ Play Next Set</button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="shoutout-box" id="player-shoutout"></div>
+                <div class="stage-side-stack">
+                    <div class="stage-card">
+                        <div class="crowd-label">Stage Notes</div>
+                        <div class="shoutout-box" id="player-shoutout"></div>
+                    </div>
 
-                <div class="crowd-label">Crowd Energy</div>
-                <div class="reaction-grid">
-                    <button class="reaction-btn" onclick="triggerReaction('fire', '🔥')">🔥 <span id="rx-fire">0</span></button>
-                    <button class="reaction-btn" onclick="triggerReaction('horn', '🤘')">🤘 <span id="rx-horn">0</span></button>
-                    <button class="reaction-btn" onclick="triggerReaction('dance', '💃')">💃 <span id="rx-dance">0</span></button>
-                    <button class="reaction-btn" onclick="triggerReaction('encore', '🙌')">🙌 <span id="rx-encore">0</span></button>
+                    <div class="crowd-box">
+                        <div class="crowd-label">Crowd Energy</div>
+                        <div class="reaction-grid">
+                            <button class="reaction-btn" onclick="triggerReaction('fire', '🔥')">🔥 <span id="rx-fire">0</span></button>
+                            <button class="reaction-btn" onclick="triggerReaction('horn', '🤘')">🤘 <span id="rx-horn">0</span></button>
+                            <button class="reaction-btn" onclick="triggerReaction('dance', '💃')">💃 <span id="rx-dance">0</span></button>
+                            <button class="reaction-btn" onclick="triggerReaction('encore', '🙌')">🙌 <span id="rx-encore">0</span></button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -510,7 +598,6 @@
     <script>
         const VOTE_GOAL = 3;
 
-        // Each setlist entry supports primary videoId + backup candidates for automatic embed failover
         const FESTIVAL_SETLIST = [
             { day: 1, theme: "Motown Monday", title: "Stevie Wonder - Sir Duke", videoId: "s7D_ZOiI4vI", backups: ["6sIjSNWRcDI"], shoutout: "Opening the festival with Stevie Wonder's joyful brass tribute to Duke Ellington!", q: "Who is the primary jazz pioneer honored in 'Sir Duke'?", opts: ["Duke Ellington", "Miles Davis", "Louis Armstrong"], ans: 0 },
             { day: 2, theme: "Timeless Tuesday", title: "Fleetwood Mac - The Chain", videoId: "JDG2GHq_fO4", backups: ["kBYJEQGPPkA"], shoutout: "That iconic bassline breakdown brings the whole festival field together.", q: "What is unique about the songwriting credit for 'The Chain'?", opts: ["Written solo by Stevie Nicks", "All five band members share credit", "Adapted from a folk hymn"], ans: 1 },
@@ -673,7 +760,6 @@
             const code = event && typeof event.data === 'number' ? event.data : 0;
             const failedId = candidateQueue[candidateIdx] || (state.activeTrack && state.activeTrack.videoId) || '';
 
-            // Only cycle through this track's own candidate IDs; never jump to an unrelated track
             if (Array.isArray(candidateQueue) && candidateIdx + 1 < candidateQueue.length) {
                 candidateIdx += 1;
                 const nextId = candidateQueue[candidateIdx];
@@ -687,7 +773,6 @@
                 return;
             }
 
-            // All candidates for this track failed: stop cycling and show recovery controls
             candidateQueue = [];
             candidateIdx = 0;
 
@@ -790,8 +875,10 @@
             const t = state.activeTrack;
             candidateQueue = buildCandidateQueue(t);
             candidateIdx = 0;
-            const primaryId = candidateQueue[0];
-            const watchUrl = `https://www.youtube.com/watch?v=${primaryId}`;
+            const primaryId = candidateQueue[0] || '';
+            const watchUrl = primaryId
+                ? `https://www.youtube.com/watch?v=${primaryId}`
+                : `https://www.youtube.com/results?search_query=${encodeURIComponent(t.title || 'music')}`;
 
             document.getElementById('stage-status-badge').textContent = t.badge || 'MAIN STAGE • FEATURED SET';
             document.getElementById('player-title').textContent = t.title;
@@ -909,7 +996,7 @@
                     <div class="track-row-left">
                         <img class="thumb-img" src="https://img.youtube.com/vi/${cleanId}/mqdefault.jpg" alt="Cover">
                         <div style="min-width:0;">
-                            <div style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
+                            <div style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
                             <div style="color:var(--text-muted); font-size:0.76rem;">Pitched by ${escapeHtml(item.pitchedBy)} • 🔥 ${item.votes} / ${VOTE_GOAL} Votes</div>
                         </div>
                     </div>
@@ -931,7 +1018,7 @@
                     badge: 'ENCORE HEADLINER • CROWD WINNER',
                     title: item.title,
                     videoId: item.videoId,
-                    backups: item.backups || ['dQw4w9WgXcQ'],
+                    backups: item.backups || [],
                     shoutout: item.shoutout || generated.shoutout,
                     q: item.q || generated.q,
                     opts: item.opts || generated.opts,
@@ -965,7 +1052,7 @@
                 id: 'enc_' + Date.now(),
                 title,
                 videoId,
-                backups: ['dQw4w9WgXcQ'],
+                backups: [],
                 votes: 1,
                 pitchedBy: 'You',
                 shoutout: extras.shoutout,
@@ -989,24 +1076,32 @@
 
             FESTIVAL_SETLIST.forEach((item, idx) => {
                 const isToday = idx === todayIdx;
+                const isActive = state.activeKey === ('day_' + idx);
                 const row = document.createElement('div');
                 row.className = 'track-row';
                 row.style.cursor = 'pointer';
-                if (isToday) row.style.borderColor = 'var(--sunset-amber)';
+                if (isActive) {
+                    row.style.borderColor = 'var(--stage-gold)';
+                    row.style.background = 'var(--stage-card-elevated)';
+                } else if (isToday) {
+                    row.style.borderColor = 'var(--sunset-amber)';
+                }
 
                 row.innerHTML = `
                     <div class="track-row-left">
                         <img class="thumb-img" src="https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg" alt="Set">
                         <div style="min-width:0;">
-                            <div style="font-weight:700; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            <div style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                 Day ${item.day}: ${escapeHtml(item.title)}
                             </div>
-                            <div style="color:var(--text-muted); font-size:0.75rem;">
-                                ${item.theme} ${isToday ? '• ⭐ TODAY\'S SCHEDULED SET' : ''}
+                            <div style="color:var(--text-muted); font-size:0.75rem; margin-top:0.2rem;">
+                                <span class="theme-chip">${escapeHtml(item.theme)}</span>
+                                ${isToday ? '• ⭐ TODAY\'S SCHEDULED SET' : ''}
+                                ${isActive ? '• 🎸 ON STAGE' : ''}
                             </div>
                         </div>
                     </div>
-                    <span style="color:var(--stage-gold); font-weight:800; font-size:0.78rem;">▶ Play</span>
+                    <span style="color:var(--stage-gold); font-weight:800; font-size:0.78rem; white-space:nowrap;">▶ Play</span>
                 `;
 
                 row.onclick = () => {
