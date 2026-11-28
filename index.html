@@ -3,1777 +3,905 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uncle Dad's — Neon Night Rave Festival</title>
-
-    <!-- Open Graph / Messaging Rich Link Previews -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Uncle Dad's — Neon Night Rave Festival">
-    <meta property="og:description" content="Main Stage daily music drop, live crowd energy reactions, soundcheck trivia, and encore voting.">
-    <meta property="og:image" content="https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f3b5.png">
-    <meta property="og:url" content="https://arduino-blade.github.io/song-of-the-day/">
-
-    <!-- Mobile App Configuration & PWA Icons -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Uncle Dad's">
-    <meta name="theme-color" content="#060312">
-    <link rel="manifest" href="manifest.json">
-
-    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f3b5.png">
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f3b5.png">
-
-    <!-- Firebase SDKs (Compat for static GitHub Pages) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics-compat.js"></script>
-
+    <title>Uncle Dad's Music Festival • Song of the Day</title>
     <style>
         :root {
-            --bg-dark: #060312;
-            --surface: rgba(15, 9, 34, 0.88);
-            --surface-elevated: rgba(26, 15, 56, 0.92);
-            --surface-solid: #140c2e;
-            --border: rgba(0, 245, 212, 0.22);
-            --border-magenta: rgba(255, 42, 133, 0.35);
-            --accent: #00f5d4;
-            --accent-hover: #00d4b8;
-            --neon-magenta: #ff2a85;
-            --neon-violet: #8b5cf6;
-            --neon-lime: #a3e635;
+            --bg-night: #0b0f19;
+            --stage-surface: #141b2d;
+            --stage-card: #1d263b;
+            --sunset-amber: #f59e0b;
+            --festival-coral: #f97316;
+            --stage-gold: #fde047;
+            --teal-pass: #14b8a6;
             --text-main: #f8fafc;
-            --text-muted: #b4a9d6;
-            --success: #00f59b;
-            --danger: #ff3b6b;
+            --text-muted: #94a3b8;
+            --border: rgba(245, 158, 11, 0.25);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        * { box-sizing: border-box; }
         body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg-dark);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg-night) 65%);
             color: var(--text-main);
+            margin: 0;
+            padding: 1rem;
+            padding-bottom: 4rem;
             min-height: 100vh;
-            padding: 0.85rem;
-            padding-bottom: 3.5rem;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            position: relative;
-            overflow-x: hidden;
         }
 
-        /* Animated Neon Night Rave Stage Aurora Backdrop */
-        .rave-sky {
-            position: fixed;
-            inset: 0;
-            z-index: -2;
-            background:
-                radial-gradient(circle at 15% 15%, rgba(255, 42, 133, 0.28) 0%, transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(0, 245, 212, 0.24) 0%, transparent 45%),
-                radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.32) 0%, transparent 55%),
-                #060312;
-            animation: ravePulse 12s ease-in-out infinite alternate;
-        }
-        @keyframes ravePulse {
-            0% { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg); }
-            50% { transform: scale(1.06) rotate(1deg); filter: hue-rotate(14deg); }
-            100% { transform: scale(1.02) rotate(-1deg); filter: hue-rotate(-10deg); }
-        }
-
-        /* Dynamic Album-Art Stage Lighting Aura */
-        #ambient-stage-aura {
-            position: fixed;
-            top: -40px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 110vw;
-            max-width: 780px;
-            height: 440px;
-            background-size: cover;
-            background-position: center;
-            filter: blur(65px) saturate(2.1);
-            opacity: 0.32;
-            z-index: -1;
-            pointer-events: none;
-            transition: background-image 0.8s ease;
-        }
-
-        .app-shell {
-            width: 100%;
-            max-width: 610px;
-            background: var(--surface);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid var(--border);
-            border-radius: 1.4rem;
+        .festival-shell {
+            max-width: 660px;
+            margin: auto;
+            background: var(--stage-surface);
+            border-radius: 1rem;
+            border: 2px solid var(--border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
             overflow: hidden;
-            box-shadow:
-                0 25px 60px -12px rgba(0, 0, 0, 0.85),
-                0 0 32px rgba(255, 42, 133, 0.16),
-                0 0 48px rgba(0, 245, 212, 0.12);
         }
 
-        /* VIP Festival Wristband Top Bar */
-        .profile-header {
-            background: linear-gradient(90deg, rgba(255, 42, 133, 0.25) 0%, rgba(139, 92, 246, 0.25) 50%, rgba(0, 245, 212, 0.25) 100%);
-            border-bottom: 1px solid var(--border);
-            padding: 0.7rem 1.1rem;
+        .wristband-bar {
+            background: linear-gradient(90deg, var(--festival-coral), var(--sunset-amber), var(--teal-pass));
+            color: #090d16;
+            padding: 0.55rem 1rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 0.5rem;
-        }
-        .profile-info {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            min-width: 0;
-        }
-        .avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--neon-magenta), var(--accent));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-size: 0.85rem;
-            color: #060312;
-            box-shadow: 0 0 12px rgba(0, 245, 212, 0.55);
-            flex-shrink: 0;
-        }
-        .user-name-text {
             font-weight: 800;
-            font-size: 0.88rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            letter-spacing: 0.01em;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
         }
-        .user-stats {
-            font-size: 0.75rem;
-            color: var(--accent);
-            font-weight: 700;
-        }
-        .header-btns {
-            display: flex;
-            gap: 0.4rem;
-            flex-shrink: 0;
-        }
-        .pill-top-btn {
-            background: rgba(10, 6, 26, 0.75);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 0.38rem 0.68rem;
+        .reset-pill {
+            background: rgba(9, 13, 22, 0.85);
+            color: var(--stage-gold);
+            border: none;
+            padding: 0.25rem 0.65rem;
             border-radius: 999px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s;
         }
-        .pill-top-btn:hover {
-            border-color: var(--accent);
-            box-shadow: 0 0 10px rgba(0, 245, 212, 0.3);
-        }
-        .pill-install {
-            background: rgba(0, 245, 155, 0.14);
-            border-color: rgba(0, 245, 155, 0.55);
-            color: #6ee7b7;
-        }
-        .pill-signin {
-            background: linear-gradient(135deg, var(--neon-magenta), #ff5e62);
-            border: none;
-            color: #fff;
-            font-weight: 800;
-            box-shadow: 0 0 14px rgba(255, 42, 133, 0.45);
-        }
+        .reset-pill:hover { background: #000; }
 
-        .shell-body {
-            padding: 1.1rem;
-        }
-
-        /* Festival Marquee Brand Title & Subtitle */
-        .brand-header {
+        .header-banner {
+            padding: 1.2rem 1.2rem 0.6rem 1.2rem;
             text-align: center;
-            margin-bottom: 1rem;
-            position: relative;
         }
-        .festival-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.68rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--neon-magenta);
-            background: rgba(255, 42, 133, 0.12);
-            border: 1px solid rgba(255, 42, 133, 0.4);
-            padding: 0.2rem 0.7rem;
+        .stage-badge {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--sunset-amber);
+            border: 1px solid var(--sunset-amber);
+            padding: 0.2rem 0.65rem;
             border-radius: 999px;
-            margin-bottom: 0.35rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
         }
-        .brand-header h1 {
-            font-size: 1.8rem;
-            font-weight: 900;
+        h1 {
+            margin: 0;
+            font-size: 1.45rem;
             letter-spacing: -0.02em;
-            background: linear-gradient(90deg, #ffffff 0%, var(--accent) 50%, var(--neon-magenta) 100%);
+            background: linear-gradient(90deg, #fff, var(--stage-gold));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            line-height: 1.1;
-            filter: drop-shadow(0 2px 14px rgba(0, 245, 212, 0.25));
-        }
-        .brand-header .subtitle {
-            font-size: 0.82rem;
-            text-transform: uppercase;
-            letter-spacing: 0.22em;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-top: 0.22rem;
         }
 
-        /* Main Stage Hero Player Card */
-        .player-card {
-            background: var(--surface-elevated);
-            border: 1px solid var(--border-magenta);
-            border-radius: 1.1rem;
-            padding: 0.95rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            position: relative;
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.4rem;
+            padding: 0.8rem 1.2rem;
         }
-        .drop-badge-row {
+        .nav-tab {
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            padding: 0.58rem 0.2rem;
+            border-radius: 0.6rem;
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
+            color: #090d16;
+            border-color: var(--stage-gold);
+        }
+
+        .panel { display: none; padding: 0 1.2rem 1.2rem 1.2rem; }
+        .panel.active { display: block; }
+
+        .stage-card {
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.85rem;
+            padding: 1rem;
+        }
+        .track-meta-top {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.65rem;
+            align-items: flex-start;
             gap: 0.5rem;
+            margin-bottom: 0.6rem;
         }
-        .drop-badge-group {
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
-        }
-        .drop-badge {
-            background: linear-gradient(90deg, rgba(255, 42, 133, 0.22), rgba(0, 245, 212, 0.22));
-            color: var(--accent);
-            border: 1px solid rgba(0, 245, 212, 0.45);
-            font-size: 0.7rem;
+        .track-title {
+            font-size: 1.12rem;
             font-weight: 800;
-            padding: 0.22rem 0.65rem;
-            border-radius: 999px;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
+            color: #fff;
         }
-
-        /* Animated 5-Bar Neon Stage Equalizer */
-        .eq-bars {
-            display: inline-flex;
-            align-items: flex-end;
-            gap: 2px;
-            height: 13px;
+        .yt-fallback-link {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--stage-gold);
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.35rem 0.65rem;
+            border-radius: 0.4rem;
+            border: 1px solid rgba(253, 224, 71, 0.3);
+            white-space: nowrap;
         }
-        .eq-bars span {
-            width: 3px;
-            background: var(--neon-magenta);
-            border-radius: 2px;
-            animation: eqBounce 0.9s ease-in-out infinite alternate;
-        }
-        .eq-bars span:nth-child(2) { background: var(--accent); animation-delay: 0.2s; }
-        .eq-bars span:nth-child(3) { background: var(--neon-lime); animation-delay: 0.4s; }
-        .eq-bars span:nth-child(4) { background: var(--accent); animation-delay: 0.15s; }
-        .eq-bars span:nth-child(5) { background: var(--neon-magenta); animation-delay: 0.35s; }
-        @keyframes eqBounce {
-            0% { height: 3px; }
-            100% { height: 13px; }
-        }
+        .yt-fallback-link:hover { background: rgba(253, 224, 71, 0.18); }
 
         .video-wrapper {
             position: relative;
-            width: 100%;
             padding-bottom: 56.25%;
             height: 0;
-            border-radius: 0.85rem;
             overflow: hidden;
+            border-radius: 0.6rem;
             background: #000;
-            margin-bottom: 0.85rem;
-            border: 1px solid rgba(0, 245, 212, 0.3);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 42, 133, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            margin-bottom: 0.75rem;
         }
         .video-wrapper iframe {
             position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%; border: 0;
-        }
-        #embed-error-banner {
-            display: none;
-            position: absolute;
-            inset: 0;
-            background: rgba(6, 3, 18, 0.95);
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 1.25rem;
-            z-index: 10;
-        }
-        .track-meta h2 {
-            font-size: 1.18rem;
-            font-weight: 800;
-            margin-bottom: 0.3rem;
-            color: #fff;
-        }
-        .track-meta p {
-            color: var(--text-muted);
-            font-size: 0.84rem;
-            line-height: 1.42;
-            background: rgba(6, 3, 18, 0.45);
-            border-left: 3px solid var(--neon-magenta);
-            padding: 0.5rem 0.7rem;
-            border-radius: 0 0.5rem 0.5rem 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
         }
 
-        /* Share Action Bar */
-        .action-bar {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.45rem;
-            margin-top: 0.85rem;
-        }
-        .action-btn {
-            background: rgba(10, 6, 26, 0.75);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 0.5rem 0.4rem;
-            border-radius: 999px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .action-btn:hover {
-            background: rgba(0, 245, 212, 0.15);
-            border-color: var(--accent);
-            box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);
+        .shoutout-box {
+            background: rgba(11, 15, 25, 0.6);
+            border-left: 3px solid var(--sunset-amber);
+            padding: 0.6rem 0.8rem;
+            border-radius: 0 0.4rem 0.4rem 0;
+            font-size: 0.88rem;
+            color: #e2e8f0;
+            margin-bottom: 0.9rem;
         }
 
-        /* Crowd Energy Live Vibe Reactions Pill Button Row */
-        .crowd-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 0.8rem;
-            padding-top: 0.75rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            margin-bottom: 0.45rem;
-        }
         .crowd-label {
-            font-size: 0.68rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--accent);
-            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.4rem;
         }
-        .reaction-bar {
+        .reaction-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 0.45rem;
         }
-        .reaction-pill {
-            background: rgba(10, 6, 26, 0.85);
-            border: 1px solid rgba(255, 42, 133, 0.35);
-            color: var(--text-main);
-            padding: 0.52rem 0.25rem;
-            border-radius: 999px;
-            font-size: 0.82rem;
+        .reaction-btn {
+            background: var(--stage-surface);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            padding: 0.55rem 0.2rem;
+            border-radius: 0.55rem;
             font-weight: 800;
+            font-size: 0.85rem;
             cursor: pointer;
-            transition: all 0.16s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.32rem;
-            user-select: none;
+            gap: 0.35rem;
+            transition: transform 0.1s, border-color 0.15s;
         }
-        .reaction-pill:hover {
-            border-color: var(--accent);
-            background: linear-gradient(135deg, rgba(255, 42, 133, 0.22), rgba(0, 245, 212, 0.22));
-            transform: translateY(-2px);
-            box-shadow: 0 0 14px rgba(255, 42, 133, 0.35);
-        }
-        .reaction-pill:active {
-            transform: scale(0.93);
-        }
+        .reaction-btn:hover { border-color: var(--sunset-amber); }
+        .reaction-btn:active { transform: scale(0.95); }
 
-        /* Floating Emoji & Pyro Confetti Particle Animation */
         .floating-emoji {
             position: fixed;
             pointer-events: none;
-            z-index: 99999;
-            font-size: 2rem;
-            animation: floatUpAndFade 1.6s ease-out forwards;
+            z-index: 9999;
+            font-size: 1.9rem;
+            animation: floatStage 1.4s ease-out forwards;
         }
-        @keyframes floatUpAndFade {
-            0% { transform: translateY(0px) scale(0.6) rotate(-8deg); opacity: 1; }
-            50% { transform: translateY(-75px) scale(1.2) rotate(8deg); opacity: 1; }
-            100% { transform: translateY(-160px) scale(1.45) rotate(-5deg); opacity: 0; }
-        }
-
-        /* 4-Tab Festival Stage Navigation */
-        .nav-tabs {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.4rem;
-            margin-bottom: 1rem;
-        }
-        .tab-btn {
-            background: var(--surface-elevated);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 0.62rem 0.25rem;
-            border-radius: 0.8rem;
-            font-size: 0.75rem;
-            font-weight: 800;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
-        }
-        .tab-btn:hover {
-            border-color: var(--neon-magenta);
-            color: #fff;
-        }
-        .tab-btn.active {
-            background: linear-gradient(135deg, var(--accent) 0%, #38bdf8 100%);
-            color: #060312;
-            border-color: var(--accent);
-            box-shadow: 0 0 16px rgba(0, 245, 212, 0.4);
+        @keyframes floatStage {
+            0% { transform: translateY(0) scale(0.7); opacity: 1; }
+            100% { transform: translateY(-130px) scale(1.3); opacity: 0; }
         }
 
-        /* Panels */
-        .section-panel {
-            display: none;
-            background: var(--surface-elevated);
-            border: 1px solid var(--border);
-            border-radius: 1.05rem;
-            padding: 1rem;
-        }
-        .section-panel.active { display: block; animation: panelFade 0.22s ease-out; }
-        @keyframes panelFade {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .section-panel h3 {
-            font-size: 1rem;
-            font-weight: 800;
-            margin-bottom: 0.3rem;
-            color: var(--accent);
-        }
-        .section-panel p.subtext {
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            margin-bottom: 0.75rem;
-            line-height: 1.4;
-        }
-
-        /* Trivia Buttons */
-        .trivia-btn {
-            display: block;
-            width: 100%;
-            text-align: left;
-            background: rgba(10, 6, 26, 0.8);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 0.65rem 0.85rem;
-            margin-bottom: 0.45rem;
-            border-radius: 0.7rem;
-            font-size: 0.84rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.18s;
-        }
-        .trivia-btn:not(:disabled):hover {
-            border-color: var(--neon-magenta);
-            background: rgba(255, 42, 133, 0.12);
-            transform: translateX(3px);
-        }
-        .trivia-btn.correct {
-            background: rgba(0, 245, 155, 0.22);
-            border-color: var(--success);
-            color: #6ee7b7;
-            font-weight: 800;
-            box-shadow: 0 0 14px rgba(0, 245, 155, 0.25);
-        }
-        .trivia-btn.incorrect {
-            background: rgba(255, 59, 107, 0.22);
-            border-color: var(--danger);
-            color: #fda4af;
-        }
-
-        /* Archive & Lists */
-        .archive-search-input {
-            width: 100%;
-            background: rgba(6, 3, 18, 0.85);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 0.58rem 0.75rem;
-            border-radius: 0.65rem;
-            font-size: 0.82rem;
-            margin-bottom: 0.75rem;
-        }
-        .archive-search-input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-        .list-scroll {
-            max-height: 320px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 0.48rem;
-        }
-        .time-machine-item, .vote-item, .rank-item {
+        .trivia-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(10, 6, 26, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            padding: 0.62rem 0.78rem;
-            border-radius: 0.7rem;
-            font-size: 0.82rem;
+            margin-bottom: 0.6rem;
+        }
+        .trivia-q {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.9rem;
+            line-height: 1.4;
+        }
+        .trivia-options {
+            display: flex;
+            flex-direction: column;
             gap: 0.5rem;
         }
-        .time-machine-item { cursor: pointer; transition: all 0.18s; }
-        .time-machine-item:hover {
-            border-color: var(--accent);
-            background: rgba(0, 245, 212, 0.08);
+        .trivia-opt-btn {
+            background: var(--stage-surface);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 0.7rem 0.9rem;
+            border-radius: 0.55rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .trivia-opt-btn:hover:not(:disabled) { border-color: var(--sunset-amber); background: rgba(245, 158, 11, 0.1); }
+        .trivia-opt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .trivia-feedback {
+            margin-top: 0.85rem;
+            font-weight: 700;
+            font-size: 0.9rem;
         }
 
-        .vote-btn-local {
-            background: linear-gradient(135deg, var(--neon-magenta), #ff5e62);
-            border: none;
-            color: #fff;
-            padding: 0.42rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.76rem;
+        .section-heading {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--sunset-amber);
             font-weight: 800;
+            margin-bottom: 0.6rem;
+        }
+        .list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .track-row {
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.65rem;
+            padding: 0.65rem 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .track-row-left {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            min-width: 0;
+        }
+        .thumb-img {
+            width: 60px;
+            height: 40px;
+            border-radius: 0.35rem;
+            object-fit: cover;
+            background: #000;
+            flex-shrink: 0;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
+            color: #090d16;
+            border: none;
+            padding: 0.45rem 0.75rem;
+            border-radius: 0.45rem;
+            font-weight: 800;
+            font-size: 0.8rem;
             cursor: pointer;
             white-space: nowrap;
-            box-shadow: 0 0 10px rgba(255, 42, 133, 0.35);
-        }
-        .vote-btn-local:disabled {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--text-muted);
-            box-shadow: none;
-            cursor: not-allowed;
         }
 
-        .pitch-inputs {
+        .pitch-form {
+            margin-top: 1rem;
+            background: var(--stage-card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.9rem;
             display: flex;
             flex-direction: column;
-            gap: 0.48rem;
-            margin-top: 0.85rem;
-            padding-top: 0.85rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            gap: 0.55rem;
         }
-        .pitch-inputs input {
-            flex: 1;
-            background: rgba(6, 3, 18, 0.85);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 0.58rem 0.7rem;
-            border-radius: 0.6rem;
-            font-size: 0.8rem;
-        }
-        .pitch-inputs input:focus {
-            outline: none;
-            border-color: var(--neon-magenta);
+        .pitch-form input {
+            background: var(--bg-night);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 0.6rem 0.75rem;
+            border-radius: 0.45rem;
+            font-size: 0.88rem;
         }
 
-        .primary-btn {
-            background: linear-gradient(135deg, var(--accent) 0%, #38bdf8 100%);
-            color: #060312;
-            border: 0;
-            padding: 0.62rem 0.9rem;
-            border-radius: 0.6rem;
+        /* Analytics Readout */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 0.9rem;
+        }
+        .kpi-box {
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.65rem;
+            padding: 0.75rem 0.85rem;
+        }
+        .kpi-val {
+            font-size: 1.25rem;
             font-weight: 800;
-            font-size: 0.82rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 0 14px rgba(0, 245, 212, 0.3);
+            color: var(--stage-gold);
         }
-        .primary-btn:hover {
-            filter: brightness(1.08);
-            transform: translateY(-1px);
-        }
-
-        /* Footer & Compact Admin Portal */
-        footer.app-footer {
-            margin-top: 1.3rem;
-            padding-top: 0.85rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.45rem;
-        }
-        .footer-links {
-            display: flex;
-            gap: 0.85rem;
-            align-items: center;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        .admin-subtle-toggle {
-            background: transparent;
-            border: none;
+        .kpi-lbl {
+            font-size: 0.75rem;
             color: var(--text-muted);
-            font-size: 0.74rem;
-            cursor: pointer;
-            opacity: 0.8;
-            transition: opacity 0.2s, color 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 0.15rem;
         }
-        .admin-subtle-toggle:hover { opacity: 1; color: var(--accent); }
-
-        .admin-compact-panel {
-            width: 100%;
-            background: rgba(6, 3, 18, 0.9);
-            border: 1px solid var(--border-magenta);
-            border-radius: 0.85rem;
-            padding: 0.85rem;
-            margin-top: 0.6rem;
-            text-align: left;
-        }
-        .admin-compact-panel h4 {
-            font-size: 0.84rem;
-            color: var(--neon-magenta);
-            margin-bottom: 0.45rem;
-        }
-        .admin-compact-panel input, .admin-compact-panel textarea {
-            width: 100%;
-            background: var(--surface-solid);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 0.48rem 0.6rem;
-            border-radius: 0.45rem;
-            margin-bottom: 0.45rem;
+        .event-item {
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.7rem;
             font-size: 0.78rem;
-            font-family: inherit;
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
         }
-        .admin-btn-row { display: flex; gap: 0.45rem; margin-top: 0.2rem; }
-        .admin-action-btn {
-            flex: 1;
-            padding: 0.48rem;
-            font-size: 0.76rem;
-            border-radius: 0.45rem;
-        }
-        .reset-btn {
-            background: transparent;
-            border: 1px solid var(--danger);
-            color: var(--danger);
-            box-shadow: none;
-        }
-        .reset-btn:hover { background: rgba(255, 59, 107, 0.15); }
-
-        /* Modals */
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(4, 2, 12, 0.85);
-            backdrop-filter: blur(10px);
-            z-index: 9999;
-            align-items: center;
-            justify-content: center;
-            padding: 1.25rem;
-        }
-        .modal-backdrop.active { display: flex; }
-        .modal-card {
-            background: var(--surface-solid);
-            border: 1px solid var(--border);
-            border-radius: 1rem;
-            padding: 1.25rem;
-            max-width: 420px;
-            width: 100%;
-            box-shadow: 0 0 30px rgba(0, 245, 212, 0.2);
-        }
-        .modal-card h3 { color: var(--accent); margin-bottom: 0.65rem; font-size: 1.05rem; }
-        .modal-card ol { margin-left: 1.2rem; color: var(--text-main); font-size: 0.84rem; line-height: 1.6; }
-        .modal-card li { margin-bottom: 0.5rem; }
     </style>
 </head>
 <body>
-    <!-- Animated Neon Night Rave Sky & Dynamic Album Aura -->
-    <div class="rave-sky"></div>
-    <div id="ambient-stage-aura"></div>
-
-    <div class="app-shell">
-        <!-- VIP Festival Wristband Header -->
-        <div class="profile-header">
-            <div class="profile-info">
-                <div class="avatar" id="user-avatar">UD</div>
-                <div style="min-width:0;">
-                    <div class="user-name-text" id="user-name">Guest VIP</div>
-                    <div class="user-stats" id="user-stats-text">🔥 1-Day Streak • <span id="local-pts">0</span> VIP Pts</div>
-                </div>
-            </div>
-            <div class="header-btns">
-                <button class="pill-top-btn pill-install" onclick="showInstallHelp()">📲 Get Pass</button>
-                <button class="pill-top-btn pill-signin" id="auth-action-btn" onclick="toggleUserAuth()">Sign In</button>
-            </div>
+    <div class="festival-shell">
+        <div class="wristband-bar">
+            <span>🎟️ VIP PASS • <span id="vip-points">100</span> PTS</span>
+            <button class="reset-pill" onclick="resetFestivalState()">↺ Reset Demo</button>
         </div>
 
-        <div class="shell-body">
-            <!-- Festival Marquee Title & Subtitle -->
-            <div class="brand-header">
-                <div class="festival-kicker">⚡ NEON NIGHT RAVE • LIVE STAGE</div>
-                <h1>Uncle Dad's</h1>
-                <div class="subtitle">Song of the Day</div>
-            </div>
+        <div class="header-banner">
+            <div class="stage-badge" id="stage-status-badge">MAIN STAGE • DAILY DROP</div>
+            <h1>Uncle Dad's Music Festival</h1>
+        </div>
 
-            <!-- Main Stage Streaming Player Card -->
-            <div class="player-card">
-                <div class="drop-badge-row">
-                    <div class="drop-badge-group">
-                        <div class="eq-bars" aria-hidden="true">
-                            <span></span><span></span><span></span><span></span><span></span>
-                        </div>
-                        <span class="drop-badge" id="track-badge">MAIN STAGE SET</span>
-                    </div>
-                    <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;" id="track-date-label"></span>
+        <div class="nav-tabs">
+            <button class="nav-tab active" id="tab-stage" onclick="switchTab('stage')">🎸 Stage</button>
+            <button class="nav-tab" id="tab-trivia" onclick="switchTab('trivia')">🎤 Trivia</button>
+            <button class="nav-tab" id="tab-encore" onclick="switchTab('encore')">🔥 Vote</button>
+            <button class="nav-tab" id="tab-lineup" onclick="switchTab('lineup')">📅 Setlist</button>
+            <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')">📊 Stats</button>
+        </div>
+
+        <!-- MAIN STAGE -->
+        <div id="panel-stage" class="panel active">
+            <div class="stage-card">
+                <div class="track-meta-top">
+                    <div class="track-title" id="player-title">Loading Headliner...</div>
+                    <a class="yt-fallback-link" id="player-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
                 </div>
 
                 <div class="video-wrapper">
-                    <iframe id="yt-frame" src="https://www.youtube-nocookie.com/embed/TUVcZfQe-Kw?enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-                    <div id="embed-error-banner">
-                        <p style="font-size:0.95rem; margin-bottom:0.35rem; color:#f8fafc;">⚠️ Stage feed restricted by artist</p>
-                        <p style="color:var(--text-muted); font-size:0.78rem; margin-bottom:0.85rem;">Playback is only permitted directly on YouTube.</p>
-                        <a id="embed-error-link" href="#" target="_blank" class="primary-btn" style="text-decoration:none; padding:0.45rem 1rem; display:inline-block; font-size:0.8rem;">Watch on YouTube ↗</a>
-                    </div>
+                    <iframe id="yt-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                 </div>
 
-                <div class="track-meta">
-                    <h2 id="display-title">Tuning Main Stage...</h2>
-                    <p id="display-shoutout">Warming up the subwoofers and laser rig...</p>
-                </div>
+                <div class="shoutout-box" id="player-shoutout"></div>
 
-                <!-- Share Pill Row -->
-                <div class="action-bar">
-                    <button class="action-btn" onclick="shareApp('native')">🚀 Share Set</button>
-                    <button class="action-btn" onclick="shareApp('whatsapp')">💬 WhatsApp</button>
-                    <button class="action-btn" onclick="shareApp('copy')">📋 Copy Link</button>
-                </div>
-
-                <!-- Crowd Energy Live Vibe Reactions Pill Button Row -->
-                <div class="crowd-header-row">
-                    <span class="crowd-label">⚡ Crowd Energy</span>
-                    <span style="font-size:0.68rem; color:var(--text-muted);">Tap to send stage pyro</span>
-                </div>
-                <div class="reaction-bar" id="reaction-bar-container">
-                    <button class="reaction-pill" onclick="sendReaction('fire', '🔥')"><span>🔥</span> <span id="cnt-fire">0</span></button>
-                    <button class="reaction-pill" onclick="sendReaction('classic', '🤘')"><span>🤘</span> <span id="cnt-classic">0</span></button>
-                    <button class="reaction-pill" onclick="sendReaction('groove', '💃')"><span>💃</span> <span id="cnt-groove">0</span></button>
-                    <button class="reaction-pill" onclick="sendReaction('skip', '🙌')"><span>🙌</span> <span id="cnt-skip">0</span></button>
+                <div class="crowd-label">Crowd Energy</div>
+                <div class="reaction-grid">
+                    <button class="reaction-btn" onclick="triggerReaction('fire', '🔥')">🔥 <span id="rx-fire">0</span></button>
+                    <button class="reaction-btn" onclick="triggerReaction('horn', '🤘')">🤘 <span id="rx-horn">0</span></button>
+                    <button class="reaction-btn" onclick="triggerReaction('dance', '💃')">💃 <span id="rx-dance">0</span></button>
+                    <button class="reaction-btn" onclick="triggerReaction('encore', '🙌')">🙌 <span id="rx-encore">0</span></button>
                 </div>
             </div>
-
-            <!-- 4-Tab Festival Stage Navigation -->
-            <div class="nav-tabs">
-                <button class="tab-btn active" id="tab-trivia-btn" onclick="switchTab('trivia')">🎤 Soundcheck</button>
-                <button class="tab-btn" id="tab-voting-btn" onclick="switchTab('voting')">🎟️ Encore Vote</button>
-                <button class="tab-btn" id="tab-ranks-btn" onclick="switchTab('ranks')">🏆 VIP Ranks</button>
-                <button class="tab-btn" id="tab-machine-btn" onclick="switchTab('machine')">🗓️ Setlist</button>
-            </div>
-
-            <!-- Panel 1: Soundcheck Trivia (2-Strike Rule + Green Highlight) -->
-            <div id="panel-trivia" class="section-panel active">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
-                    <h3 style="margin:0;">Backstage Soundcheck (+100 VIP Pts)</h3>
-                    <span id="trivia-tries-badge" style="font-size:0.74rem; color:var(--neon-magenta); font-weight:800;">2 Tries</span>
-                </div>
-                <p class="subtext" id="trivia-q">Loading soundcheck question...</p>
-                <div id="trivia-options"></div>
-                <p id="trivia-result" style="margin-top: 0.75rem; font-weight: 800; font-size: 0.85rem;"></p>
-            </div>
-
-            <!-- Panel 2: Encore Voting & Pitching -->
-            <div id="panel-voting" class="section-panel">
-                <h3>Encore Stage Voting Board</h3>
-                <p class="subtext">Vote for the next Main Stage takeover (+10 VIP Pts). 3 votes triggers an AI-powered Encore drop!</p>
-
-                <div id="cooldown-banner" style="display: none; background: rgba(255, 42, 133, 0.14); border: 1px solid var(--neon-magenta); border-radius: 0.65rem; padding: 0.6rem 0.8rem; margin-bottom: 0.75rem; text-align: center;">
-                    <span style="font-size: 0.8rem; color: var(--neon-magenta); font-weight: 800;">⏳ Next Encore Unlocks In: </span>
-                    <span id="cooldown-timer-text" style="font-family: monospace; font-size: 0.95rem; font-weight: bold; color: #fff;">00:00</span>
-                </div>
-
-                <div class="list-scroll" id="vote-list"></div>
-
-                <div class="pitch-inputs">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.15rem;">
-                        <span style="font-size:0.78rem; font-weight:800; color:var(--accent);">🎤 Pitch an Encore Track</span>
-                        <div style="display:flex; gap:0.35rem;">
-                            <button type="button" class="pill-top-btn" style="font-size:0.7rem; padding:0.28rem 0.55rem;" onclick="openYouTubeSearch()">🔍 Find on YouTube</button>
-                            <button type="button" class="pill-top-btn" style="font-size:0.7rem; padding:0.28rem 0.55rem;" onclick="pasteYouTubeLink()">📋 Paste Link</button>
-                        </div>
-                    </div>
-
-                    <input type="text" id="pitch-url" placeholder="1. Paste YouTube Link or Video ID (auto-fills title)..." style="width: 100%;" oninput="handlePitchUrlInput()" />
-                    <input type="text" id="pitch-title" placeholder="2. Song Title & Artist (auto-filled or type here)..." style="width: 100%;" />
-
-                    <!-- Instant Thumbnail & Title Preview Card -->
-                    <div id="pitch-preview-card" style="display:none; align-items:center; gap:0.65rem; background:rgba(6, 3, 18, 0.85); border:1px solid var(--accent); border-radius:0.65rem; padding:0.5rem;">
-                        <img id="pitch-preview-thumb" src="" alt="Preview" style="width:68px; height:42px; object-fit:cover; border-radius:0.35rem; flex-shrink:0;" />
-                        <div style="min-width:0; flex:1;">
-                            <div id="pitch-preview-status" style="font-size:0.68rem; color:var(--accent); font-weight:800; text-transform:uppercase;">Ready to Pitch</div>
-                            <div id="pitch-preview-name" style="font-size:0.8rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-                        </div>
-                    </div>
-
-                    <button class="primary-btn" id="pitch-submit-btn" style="width: 100%;" onclick="addPitch()">Pitch Encore Song (+25 VIP Pts)</button>
-
-                    <!-- 1-Tap Crowd Favorites -->
-                    <div style="margin-top:0.35rem;">
-                        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:0.35rem;">⚡ Or tap a festival anthem to pitch instantly:</div>
-                        <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
-                            <button type="button" class="pill-top-btn" style="font-size:0.7rem; padding:0.28rem 0.55rem;" onclick="quickPitch('Toto - Africa', 'FTQbiNvZqaY')">+ Toto - Africa</button>
-                            <button type="button" class="pill-top-btn" style="font-size:0.7rem; padding:0.28rem 0.55rem;" onclick="quickPitch('Queen - Don't Stop Me Now', 'HgzGwKwLmgM')">+ Queen - Don't Stop Me Now</button>
-                            <button type="button" class="pill-top-btn" style="font-size:0.7rem; padding:0.28rem 0.55rem;" onclick="quickPitch('a-ha - Take On Me', 'djV11Xbc914')">+ a-ha - Take On Me</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Panel 3: VIP Leaderboard & Streaks -->
-            <div id="panel-ranks" class="section-panel">
-                <h3>Festival VIP Leaderboard</h3>
-                <p class="subtext">Rack up VIP points via Soundcheck trivia (+100), Encore pitches (+25), and crowd votes (+10).</p>
-                <div class="list-scroll" id="leaderboard-list"></div>
-            </div>
-
-            <!-- Panel 4: 30-Day Festival Setlist Archive -->
-            <div id="panel-machine" class="section-panel">
-                <h3>30-Day Festival Setlist</h3>
-                <p class="subtext">Browse the monthly Main Stage lineup. Tap any set to take over the stage!</p>
-                <input type="text" id="archive-filter" class="archive-search-input" placeholder="🔍 Search artists, tracks, or stage themes..." oninput="filterArchive()" />
-                <div class="list-scroll" id="archive-list"></div>
-            </div>
-
-            <!-- Footer with Feedback, Local Reset & Bob's Admin Portal -->
-            <footer class="app-footer">
-                <div class="footer-links">
-                    <button class="admin-subtle-toggle" onclick="openFeedbackModal()">💬 Send Beta Feedback</button>
-                    <span style="color: rgba(255,255,255,0.2); font-size: 0.7rem;">•</span>
-                    <button class="admin-subtle-toggle" onclick="resetLocalLocks()">🔄 Unlock My Local Buttons</button>
-                    <span style="color: rgba(255,255,255,0.2); font-size: 0.7rem;">•</span>
-                    <button class="admin-subtle-toggle" onclick="toggleAdmin()">🔒 Stage Manager (Bob)</button>
-                </div>
-
-                <div id="panel-admin" class="admin-compact-panel" style="display: none;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                        <h4 style="margin: 0;">🔒 Bob's Stage Manager Portal</h4>
-                        <button id="admin-logout-btn" class="admin-subtle-toggle" style="display: none; color: var(--danger); opacity: 1;" onclick="adminSignOut()">Sign Out</button>
-                    </div>
-
-                    <div id="admin-auth-gate">
-                        <p style="color: var(--text-muted); font-size: 0.75rem; margin-bottom: 0.5rem;">Sign in with administrator credentials to manage Main Stage drops.</p>
-                        <input type="email" id="admin-email" placeholder="Admin email..." />
-                        <input type="password" id="admin-password" placeholder="Admin password..." />
-                        <button class="primary-btn admin-action-btn" style="width: 100%; margin-top: 0.2rem;" onclick="adminSignIn()">Sign In</button>
-                        <p id="admin-auth-error" style="color: var(--danger); font-size: 0.72rem; margin-top: 0.4rem;"></p>
-                    </div>
-
-                    <div id="admin-controls" style="display: none;">
-                        <input type="text" id="admin-url" placeholder="YouTube URL or ID..." />
-                        <input type="text" id="admin-title" placeholder="Song Title & Artist..." />
-                        <textarea id="admin-comment" rows="2" placeholder="Custom stage shout-out or commentary..."></textarea>
-                        <div class="admin-btn-row">
-                            <button class="primary-btn admin-action-btn" onclick="saveAdminSong()">Update Main Stage</button>
-                            <button class="primary-btn reset-btn admin-action-btn" onclick="resetToSchedule()">Reset Setlist</button>
-                        </div>
-                    </div>
-                </div>
-            </footer>
         </div>
-    </div>
 
-    <!-- In-App Beta Feedback Modal -->
-    <div id="feedback-modal" class="modal-backdrop" onclick="closeFeedbackModal(event)">
-        <div class="modal-card" onclick="event.stopPropagation()">
-            <h3>💬 Send Festival Feedback</h3>
-            <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.75rem;">Found a glitch, have a stage idea, or want to suggest a set? Let Bob know directly:</p>
-            <input type="text" id="feedback-name" placeholder="Your Name or Nickname (optional)" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border); color: #fff; padding: 0.5rem; border-radius: 0.5rem; font-size: 0.8rem; margin-bottom: 0.5rem;" />
-            <textarea id="feedback-msg" rows="4" placeholder="What's on your mind?..." style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border); color: #fff; padding: 0.5rem; border-radius: 0.5rem; font-size: 0.8rem; font-family: inherit; margin-bottom: 0.75rem;"></textarea>
-            <div style="display: flex; gap: 0.5rem;">
-                <button class="primary-btn" style="flex: 1;" onclick="submitFeedback()">Send Feedback</button>
-                <button class="primary-btn reset-btn" style="width: auto; padding: 0.5rem 1rem;" onclick="document.getElementById('feedback-modal').classList.remove('active')">Cancel</button>
+        <!-- BACKSTAGE TRIVIA -->
+        <div id="panel-trivia" class="panel">
+            <div class="stage-card">
+                <div class="trivia-header">
+                    <span style="color: var(--sunset-amber); font-weight: 800; font-size: 0.8rem;">BACKSTAGE PASS CHALLENGE (+100 PTS)</span>
+                    <span style="color: var(--text-muted); font-size: 0.8rem; font-weight: 700;" id="trivia-tries-label">Tries: 2 / 2</span>
+                </div>
+                <div class="trivia-q" id="trivia-question">Loading trivia...</div>
+                <div class="trivia-options" id="trivia-options"></div>
+                <div class="trivia-feedback" id="trivia-feedback"></div>
             </div>
-            <p id="feedback-status" style="font-size: 0.75rem; text-align: center; margin-top: 0.5rem;"></p>
         </div>
-    </div>
 
-    <!-- PWA Installation Modal -->
-    <div id="install-modal" class="modal-backdrop" onclick="closeInstallModal(event)">
-        <div class="modal-card" onclick="event.stopPropagation()">
-            <h3>📲 Add Festival Pass to Phone</h3>
-            <ol>
-                <li><strong>Android (in Google Messages / Chrome):</strong> Tap the <strong>three dots (⋮)</strong> in the top-right corner ➔ tap <strong>"Add to Home screen"</strong> or <strong>"Open in Chrome"</strong>.</li>
-                <li><strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> button (box with upward arrow) ➔ tap <strong>"Add to Home Screen"</strong>.</li>
-            </ol>
-            <button class="primary-btn" style="width:100%; margin-top: 1rem;" onclick="document.getElementById('install-modal').classList.remove('active')">Got It</button>
+        <!-- ENCORE VOTING BOARD -->
+        <div id="panel-encore" class="panel">
+            <div class="section-heading">Encore Stage Vote (3 Votes = Headlines Main Stage!)</div>
+            <div class="list-stack" id="encore-list"></div>
+
+            <div class="pitch-form">
+                <div style="font-weight: 800; font-size: 0.88rem; color: var(--stage-gold);">🎤 Pitch a Track + Auto-Generate Trivia (+25 Pts)</div>
+                <input type="text" id="pitch-title" placeholder="Artist & Song Title (e.g. Fleetwood Mac - Dreams)">
+                <input type="text" id="pitch-url" placeholder="Paste YouTube Link or 11-character Video ID">
+                <button class="action-btn" style="padding: 0.65rem;" onclick="pitchTrack()">Submit to Encore Board</button>
+            </div>
+        </div>
+
+        <!-- 30-DAY SETLIST -->
+        <div id="panel-lineup" class="panel">
+            <div class="section-heading">30-Day Festival Lineup (Tap Any Set to Play)</div>
+            <div class="list-stack" id="setlist-container"></div>
+        </div>
+
+        <!-- LOCAL ANALYTICS READOUT -->
+        <div id="panel-stats" class="panel">
+            <div class="section-heading">Festival Crowd & Playback Analytics</div>
+            <div class="kpi-grid">
+                <div class="kpi-box">
+                    <div class="kpi-val" id="kpi-reactions">0</div>
+                    <div class="kpi-lbl">Crowd Reactions</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-val" id="kpi-fallbacks">0</div>
+                    <div class="kpi-lbl">YouTube Fallback Clicks</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-val" id="kpi-trivia">0 / 0</div>
+                    <div class="kpi-lbl">Trivia Solved / Locked</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-val" id="kpi-promos">0</div>
+                    <div class="kpi-lbl">Encore Promotions</div>
+                </div>
+            </div>
+
+            <div class="section-heading">Recent Event Log</div>
+            <div class="list-stack" id="event-log-list"></div>
         </div>
     </div>
 
     <script>
-        const VOTE_THRESHOLD = 3;
+        const VOTE_GOAL = 3;
 
-        // --- FIREBASE INITIALIZATION ---
-        const firebaseConfig = {
-            apiKey: "AIzaSyAzcgw5rzUbWERIhLinXv_cNZe9IkG9deM",
-            authDomain: "uncle-dads-song-of-the-day.firebaseapp.com",
-            databaseURL: "https://uncle-dads-song-of-the-day-default-rtdb.firebaseio.com",
-            projectId: "uncle-dads-song-of-the-day",
-            storageBucket: "uncle-dads-song-of-the-day.firebasestorage.app",
-            messagingSenderId: "19283963075",
-            appId: "1:19283963075:web:ba669cedd74ff153568676",
-            measurementId: "G-YRDD0TQ8ST"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-        const auth = firebase.auth();
-        const analytics = typeof firebase.analytics === 'function' ? firebase.analytics() : null;
-
-        function trackEvent(name, params = {}) {
-            if (analytics) {
-                analytics.logEvent(name, params);
-            }
-        }
-
-        const currentSongRef = db.ref('currentSong');
-        const suggestionsRef = db.ref('suggestions');
-        const cooldownRef = db.ref('cooldownUntil');
-        const feedbackRef = db.ref('feedback');
-
-        let activeSongKey = 'default_track';
-        let activeCooldownTarget = 0;
-        let countdownInterval = null;
-        let lastLoadedSongId = null;
-
-        // --- 30-DAY MODERN TRACK ROSTER (ALL EMBED-SAFE) ---
-        const TRACK_ROSTER = [
-            { day: 1, theme: "Modern Pop Monday", title: "Dua Lipa - Levitating", videoId: "TUVcZfQe-Kw", shoutout: "Day 1: Modern Pop Monday kicks off with Dua Lipa's infectious nu-disco groove!", q: "What subgenre revival drove the sound of Dua Lipa's Future Nostalgia album?", opts: ["Nu-Disco", "Grunge", "Country Pop", "Ska"], ans: 0 },
-            { day: 2, theme: "Alt / Indie Tuesday", title: "Glass Animals - Heat Waves", videoId: "mRD0-GxqHVo", shoutout: "Day 2: Alt Tuesday brings the hypnotic sleeper hit that conquered global charts.", q: "How many weeks did 'Heat Waves' take to climb to #1 on the Billboard Hot 100?", opts: ["12 weeks", "28 weeks", "42 weeks", "59 weeks"], ans: 3 },
-            { day: 3, theme: "Viral Wednesday", title: "Post Malone & Swae Lee - Sunflower", videoId: "ApXoWvfEYVU", shoutout: "Day 3: Viral Wednesday features the highest certified single in US recording history.", q: "Which animated superhero blockbuster featured 'Sunflower' as its lead single?", opts: ["Into the Spider-Verse", "The Incredibles 2", "Big Hero 6", "Lego Batman"], ans: 0 },
-            { day: 4, theme: "Throwback Thursday", title: "Gorillaz - Feel Good Inc.", videoId: "HyHNuVaZJ-k", shoutout: "Day 4: Throwback Thursday with Damon Albarn's virtual cartoon band and De La Soul.", q: "Which legendary hip-hop trio features on the rap verses of 'Feel Good Inc.'?", opts: ["A Tribe Called Quest", "De La Soul", "The Fugees", "Run-D.M.C."], ans: 1 },
-            { day: 5, theme: "Upbeat Funk Friday", title: "Mark Ronson ft. Bruno Mars - Uptown Funk", videoId: "OPf0YbXqDm0", shoutout: "Day 5: Funk Friday brings peak brass energy and dancefloor groove.", q: "Which iconic musical city's 1980s sound primarily inspired 'Uptown Funk'?", opts: ["Minneapolis", "Detroit", "Nashville", "Seattle"], ans: 0 },
-            { day: 6, theme: "Electronic Saturday", title: "Avicii - Wake Me Up", videoId: "IcrbM1l_BoI", shoutout: "Day 6: Saturday Dance night with the fusion of acoustic folk and stadium EDM.", q: "Which American soul singer provided the lead vocals on 'Wake Me Up'?", opts: ["Aloe Blacc", "Leon Bridges", "John Legend", "CeeLo Green"], ans: 0 },
-            { day: 7, theme: "Chill Sunday", title: "Leon Bridges & Khruangbin - Texas Sun", videoId: "Whe7MURlKLw", shoutout: "Day 7: Sunday Chill brings smooth, sun-drenched Texas soul guitar.", q: "Khruangbin is famous for blending soul with what global guitar style?", opts: ["Flamenco", "Thai funk & psych rock", "Celtic folk", "Delta blues"], ans: 1 },
-            { day: 8, theme: "Modern Pop Monday", title: "The Weeknd - Blinding Lights", videoId: "4NRXx6U8ABQ", shoutout: "Day 8: Pop Monday delivers the longest-charting hit in modern pop history.", q: "What signature 1980s drum machine snare tone powers 'Blinding Lights'?", opts: ["Synthwave 80s gated reverb", "Acoustic jazz brush", "Heavy metal double bass", "Trap 808 roll"], ans: 0 },
-            { day: 9, theme: "Alt / Indie Tuesday", title: "Hozier - Too Sweet", videoId: "R3H3lsFoR0o", shoutout: "Day 9: Alt Tuesday with Hozier's driving bassline and signature gravelly vocals.", q: "Hozier became the first artist from which country to top the US charts since 1990?", opts: ["Scotland", "Ireland", "Wales", "New Zealand"], ans: 1 },
-            { day: 10, theme: "Viral Wednesday", title: "Olivia Rodrigo - good 4 u", videoId: "gNi_6U5Pm_o", shoutout: "Day 10: Viral Wednesday brings early-2000s energetic pop-punk back to radio.", q: "Which rock band received an interpolation songwriting credit on 'good 4 u'?", opts: ["Paramore", "Green Day", "Blink-182", "Avril Lavigne"], ans: 0 },
-            { day: 11, theme: "Throwback Thursday", title: "The Killers - Mr. Brightside", videoId: "gGdGFtwCNBE", shoutout: "Day 11: Modern Throwback with the indie rock anthem that refuses to leave the charts.", q: "The song 'Mr. Brightside' was the debut single from which Killers album?", opts: ["Hot Fuss", "Sam's Town", "Day & Age", "Battle Born"], ans: 0 },
-            { day: 12, theme: "Upbeat Funk Friday", title: "Lizzo - About Damn Time", videoId: "IXXxciRUMzE", shoutout: "Day 12: Funk Friday brings modern disco optimism and flute breaks.", q: "What classical wind instrument does Lizzo famously perform during her songs?", opts: ["Clarinet", "Flute", "Saxophone", "Trumpet"], ans: 1 },
-            { day: 13, theme: "Electronic Saturday", title: "Daft Punk ft. Pharrell - Get Lucky", videoId: "Rgrt_8mXrK8", shoutout: "Day 13: Saturday groove with the French electronic robots and Nile Rodgers' guitar.", q: "Which Chic guitar pioneer played rhythm guitar on 'Get Lucky'?", opts: ["Nile Rodgers", "Carlos Santana", "The Edge", "Johnny Marr"], ans: 0 },
-            { day: 14, theme: "Chill Sunday", title: "Vance Joy - Riptide", videoId: "uJ_1HMAGb4k", shoutout: "Day 14: Sunday Chill acoustic vibes driven by a four-string ukulele.", q: "What instrument carries the primary rhythmic strum throughout 'Riptide'?", opts: ["Ukulele", "Mandolin", "Banjo", "12-String Guitar"], ans: 0 },
-            { day: 15, theme: "Modern Pop Monday", title: "Harry Styles - As It Was", videoId: "H5v3kku4y6Q", shoutout: "Day 15: Pop Monday with sparkling indie synth riffs and introspective lyrics.", q: "Whose voice memo is heard speaking in the intro of 'As It Was'?", opts: ["His mother", "His goddaughter Ruby", "His sister Gemma", "A radio host"], ans: 1 },
-            { day: 16, theme: "Alt / Indie Tuesday", title: "Arctic Monkeys - Do I Wanna Know?", videoId: "bpOSxM0rNPM", shoutout: "Day 16: Alt Tuesday brings desert rock guitar riffs and thumping floor-toms.", q: "What distinct type of guitar did Alex Turner use to write this riff?", opts: ["12-string Vox guitar", "Fender Stratocaster", "Acoustic nylon", "Bass guitar only"], ans: 0 },
-            { day: 17, theme: "Viral Wednesday", title: "Childish Gambino - Redbone", videoId: "ZSw7YYYwyuI", shoutout: "Day 17: Viral Wednesday delivers Donald Glover's psychedelic soul tribute.", q: "Donald Glover stated the musical style of 'Redbone' was an homage to which artist?", opts: ["Funkadelic / George Clinton", "Michael Jackson", "Bob Dylan", "Stevie Wonder"], ans: 0 },
-            { day: 18, theme: "Throwback Thursday", title: "Outkast - Roses", videoId: "gWju37TZfo0", shoutout: "Day 18: Throwback Thursday with an upbeat piano hook hiding witty lyrics.", q: "Which Outkast double-album contains 'Roses'?", opts: ["Speakerboxxx/The Love Below", "Aquemini", "Stankonia", "ATLiens"], ans: 0 },
-            { day: 19, theme: "Upbeat Funk Friday", title: "Silk Sonic - Leave The Door Open", videoId: "Q37Z4726Gkg", shoutout: "Day 19: Funk Friday brings classic Philadelphia soul chords and modern vocal harmonies.", q: "Silk Sonic is a joint project between Bruno Mars and which drummer/vocalist?", opts: ["Anderson .Paak", "Questlove", "Kamasi Washington", "Thundercat"], ans: 0 },
-            { day: 20, theme: "Electronic Saturday", title: "Calvin Harris ft. Frank Ocean - Slide", videoId: "JvhnZE0LdTg", shoutout: "Day 20: Dance Saturday with bouncy analog piano and summer vocals.", q: "Which hip-hop group features on verses alongside Frank Ocean on 'Slide'?", opts: ["Migos", "Rae Sremmurd", "Brockhampton", "A$AP Mob"], ans: 0 },
-            { day: 21, theme: "Chill Sunday", title: "Frank Ocean - Lost", videoId: "L7Ria8hG_FY", shoutout: "Day 21: Sunday Chill delivers warm indie-R&B keys and nostalgic storytelling.", q: "What acclaimed 2012 album is 'Lost' featured on?", opts: ["Channel Orange", "Blonde", "Nostalgia, Ultra", "Endless"], ans: 0 },
-            { day: 22, theme: "Modern Pop Monday", title: "Billie Eilish - bad guy", videoId: "DyDfgMOUjCI", shoutout: "Day 22: Pop Monday brings whispery vocals, snapping finger clicks, and 808 bass.", q: "Who produced 'bad guy' in a home bedroom studio alongside Billie?", opts: ["Her brother Finneas", "Max Martin", "Jack Antonoff", "Rick Rubin"], ans: 0 },
-            { day: 23, theme: "Alt / Indie Tuesday", title: "The Black Keys - Lonely Boy", videoId: "a_426RiwST8", shoutout: "Day 23: Alt Tuesday brings garage-rock fuzz guitar and blues energy.", q: "Who is the solo dancer featured in the famous one-shot music video?", opts: ["Derrick Tuggle", "Patrick Carney", "Dan Auerbach", "Jack White"], ans: 0 },
-            { day: 24, theme: "Viral Wednesday", title: "Lil Nas X - Old Town Road", videoId: "w2Ov5jzm3j8", shoutout: "Day 24: Viral Wednesday with the record-setting country-trap phenomenon.", q: "Which rock band's instrumental banjo track was sampled for 'Old Town Road'?", opts: ["Nine Inch Nails", "Radiohead", "Nirvana", "U2"], ans: 0 },
-            { day: 25, theme: "Throwback Thursday", title: "Foster the People - Pumped Up Kicks", videoId: "SDTZ7iX4vTQ", shoutout: "Day 25: Throwback Thursday with the infectious whistling hook of early 2010s indie pop.", q: "Mark Foster wrote 'Pumped Up Kicks' while working as a commercial writer for what?", opts: ["Advertising jingles", "TV news intros", "Video games", "Film scores"], ans: 0 },
-            { day: 26, theme: "Upbeat Funk Friday", title: "Anderson .Paak - Come Down", videoId: "uEB_vcWjXac", shoutout: "Day 26: Funk Friday with driving bass, syncopated snare cracks, and live energy.", q: "Anderson .Paak is known for singing lead vocals while playing which instrument live?", opts: ["Drums", "Electric Bass", "Trumpet", "Keyboards"], ans: 0 },
-            { day: 27, theme: "Electronic Saturday", title: "Rufus Du Sol - On My Knees", videoId: "y7fudcFIlZs", shoutout: "Day 27: Saturday Dance with pulsing dark electronic synthesizers and atmospheric vocals.", q: "From which country does the electronic trio Rüfüs Du Sol hail?", opts: ["Australia", "Germany", "United Kingdom", "Sweden"], ans: 0 },
-            { day: 28, theme: "Chill Sunday", title: "Adele - Easy On Me", videoId: "U3ASj1L6_sY", shoutout: "Day 28: Sunday Chill with a stripped-back piano arrangement and powerhouse vocals.", q: "What was the title of Adele's 2021 comeback album featuring this single?", opts: ["30", "25", "21", "19"], ans: 0 },
-            { day: 29, theme: "Modern Anthem", title: "Kendrick Lamar & SZA - All The Stars", videoId: "GfCqMv--ncA", shoutout: "Day 29: Modern Anthem with cinematic strings, punchy drums, and soaring hooks.", q: "Which Marvel film soundtrack was curated and produced by Kendrick Lamar?", opts: ["Black Panther", "Shang-Chi", "Avengers: Endgame", "Thor: Ragnarok"], ans: 0 },
-            { day: 30, theme: "Grand Finale", title: "Coldplay - Viva La Vida", videoId: "dvgZkm1xWPE", shoutout: "Day 30: Grand Finale of the monthly rotation! Orchestral strings, bells, and chanting crowds.", q: "Which instrument is conspicuously absent from 'Viva La Vida' unlike most Coldplay hits?", opts: ["Lead Guitar Solo", "String Quartet", "Tympani Drums", "Church Bells"], ans: 0 }
+        const FESTIVAL_SETLIST = [
+            { day: 1, theme: "Motown Monday", title: "Stevie Wonder - Sir Duke", videoId: "s7D_ZOiI4vI", shoutout: "Opening the festival with Stevie Wonder's joyful brass tribute to Duke Ellington!", q: "Who is the primary jazz pioneer honored in 'Sir Duke'?", opts: ["Duke Ellington", "Miles Davis", "Louis Armstrong"], ans: 0 },
+            { day: 2, theme: "Timeless Tuesday", title: "Fleetwood Mac - The Chain", videoId: "JDG2GHq_fO4", shoutout: "That iconic bassline breakdown brings the whole festival field together.", q: "What is unique about the songwriting credit for 'The Chain'?", opts: ["Written solo by Stevie Nicks", "All five band members share credit", "Adapted from a folk hymn"], ans: 1 },
+            { day: 3, theme: "One-Hit Wednesday", title: "A-ha - Take On Me", videoId: "djV11Xbc914", shoutout: "Morten Harket's soaring falsetto and classic 1985 pencil-sketch animation.", q: "What animation style made the 'Take On Me' video famous?", opts: ["Rotoscoping", "Claymation", "CGI"], ans: 0 },
+            { day: 4, theme: "Throwback Thursday", title: "Weezer - Buddy Holly", videoId: "kemivUKb4f4", shoutout: "1994 power-pop crunch straight from Arnold's Diner.", q: "Which classic TV show set was recreated in the music video?", opts: ["Happy Days", "The Brady Bunch", "Cheers"], ans: 0 },
+            { day: 5, theme: "Funk Friday", title: "Earth, Wind & Fire - September", videoId: "Gs069dndIYk", shoutout: "Friday night horns! Impossible to stand still when that groove drops.", q: "What did co-writer Allee Willis say 'ba-de-ya' means?", opts: ["Swahili for joy", "Nothing—it just feels great", "Maurice White's nickname"], ans: 1 },
+            { day: 6, theme: "80s Synth Saturday", title: "Rick Astley - Never Gonna Give You Up", videoId: "dQw4w9WgXcQ", shoutout: "Saturday night festival staple—pure 1987 dance-pop perfection.", q: "Which production trio created this 1987 smash hit?", opts: ["Stock Aitken Waterman", "Jam & Lewis", "The Dust Brothers"], ans: 0 },
+            { day: 7, theme: "Sunday Chill", title: "Bill Withers - Lovely Day", videoId: "bEeaS6fuUoA", shoutout: "Easy Sunday morning sunshine with one of soul music's longest held notes.", q: "How long does Bill Withers hold the high note near the end?", opts: ["10 seconds", "18 seconds", "25 seconds"], ans: 1 },
+            { day: 8, theme: "Motown Monday", title: "The Temptations - Ain't Too Proud to Beg", videoId: "3s3SNHIH0i0", shoutout: "Raw Motown grit and unstoppable rhythm section energy.", q: "Why was the track pitched higher than David Ruffin's comfort zone?", opts: ["To bring out a raw, pleading grit", "Sheet music typo", "Tape speed error"], ans: 0 },
+            { day: 9, theme: "Timeless Tuesday", title: "Led Zeppelin - Ramble On", videoId: "a3HemKGDavw", shoutout: "Acoustic warmth meets thunderous stadium rock riffs.", q: "Which fantasy world is referenced in the lyrics of 'Ramble On'?", opts: ["Middle-earth (Mordor & Gollum)", "Narnia", "Westeros"], ans: 0 },
+            { day: 10, theme: "One-Hit Wednesday", title: "Dexys Midnight Runners - Come On Eileen", videoId: "rVmtbO8Awh4", shoutout: "Celtic fiddles and a tempo acceleration that gets the whole crowd jumping.", q: "Which folk instrument drives the intro of 'Come On Eileen'?", opts: ["Fiddle", "Banjo", "Bagpipes"], ans: 0 },
+            { day: 11, theme: "Throwback Thursday", title: "Outkast - Hey Ya!", videoId: "PWgvGjAhvIw", shoutout: "André 3000 turning the festival grounds into a 2003 dance party.", q: "Which camera company issued a warning after this song came out?", opts: ["Polaroid", "Kodak", "Nikon"], ans: 0 },
+            { day: 12, theme: "Funk Friday", title: "Kool & The Gang - Get Down On It", videoId: "qchPLaiKocI", shoutout: "Smooth 1981 basslines to launch the second festival weekend.", q: "In what year was 'Get Down On It' released?", opts: ["1977", "1981", "1986"], ans: 1 },
+            { day: 13, theme: "80s Synth Saturday", title: "Tears for Fears - Everybody Wants to Rule the World", videoId: "aGCdLKXNF3w", shoutout: "Sparkling Roland synths and a driving shuffle beat.", q: "What rhythm feel gives this 1985 classic its forward momentum?", opts: ["12/8 shuffle", "3/4 waltz", "5/4 time"], ans: 0 },
+            { day: 14, theme: "Sunday Chill", title: "Paul Simon - You Can Call Me Al", videoId: "uq-gYOrU8bA", shoutout: "Upbeat Graceland brass and a legendary slap-bass solo.", q: "Who co-starred with Paul Simon in the deadpan music video?", opts: ["Chevy Chase", "Steve Martin", "Bill Murray"], ans: 0 },
+            { day: 15, theme: "Motown Monday", title: "Marvin Gaye - What's Going On", videoId: "H-kA3UtBj4M", shoutout: "Timeless soul mastery at the halfway mark of the festival.", q: "Who initially called this record 'the worst thing I ever heard'?", opts: ["Berry Gordy", "Quincy Jones", "Smokey Robinson"], ans: 0 },
+            { day: 16, theme: "Timeless Tuesday", title: "Queen - Don't Stop Me Now", videoId: "HgzGwKwLmgM", shoutout: "Freddie Mercury's unstoppable piano rocket fuel.", q: "A 2015 neuroscience study crowned this track what?", opts: ["The world's happiest song", "The loudest rock single", "The fastest pop tempo"], ans: 0 },
+            { day: 17, theme: "One-Hit Wednesday", title: "Soft Cell - Tainted Love", videoId: "XZVpR3Pk-r8", shoutout: "Minimalist 1981 synth-pop with classic Northern Soul roots.", q: "Who recorded the original 1964 version of 'Tainted Love'?", opts: ["Gloria Jones", "Dusty Springfield", "Aretha Franklin"], ans: 0 },
+            { day: 18, theme: "Throwback Thursday", title: "Nirvana - In Bloom", videoId: "PbgKEjNBHqM", shoutout: "90s Seattle grunge roaring across the main stage.", q: "What era of TV did the 'In Bloom' music video parody?", opts: ["1960s variety shows", "1980s game shows", "1950s westerns"], ans: 0 },
+            { day: 19, theme: "Funk Friday", title: "The Commodores - Brick House", videoId: "rrBx6mAW3Zg", shoutout: "Heavy funk horns and an unmistakable bass groove.", q: "Who sang lead vocals on 'Brick House' instead of Lionel Richie?", opts: ["Walter Orange", "Milan Williams", "William King"], ans: 0 },
+            { day: 20, theme: "80s Synth Saturday", title: "Michael Jackson - Billie Jean", videoId: "Zi_XLOBDo_Y", shoutout: "One of the most recognizable drum-and-bass intros ever recorded.", q: "On which 1983 TV special did Michael debut the moonwalk?", opts: ["Motown 25", "Live Aid", "Grammy Awards"], ans: 0 },
+            { day: 21, theme: "Sunday Chill", title: "Otis Redding - (Sittin' On) The Dock of the Bay", videoId: "rTVjnBo96Ug", shoutout: "Peaceful acoustic soul and whistling by the water.", q: "What Billboard chart milestone did this track achieve in 1968?", opts: ["First posthumous #1 single", "Longest #1 streak", "First live #1 single"], ans: 0 },
+            { day: 22, theme: "Motown Monday", title: "Aretha Franklin - Respect", videoId: "6FOUqQt3Kg0", shoutout: "The Queen of Soul commanding the stage.", q: "Who originally wrote and recorded 'Respect'?", opts: ["Otis Redding", "Sam Cooke", "Ray Charles"], ans: 0 },
+            { day: 23, theme: "Timeless Tuesday", title: "Tom Petty - Free Fallin'", videoId: "1lWJXDG2i0A", shoutout: "Windows-down acoustic rock anthem.", q: "Who co-wrote and produced 'Free Fallin'' with Tom Petty?", opts: ["Jeff Lynne", "Bob Dylan", "George Harrison"], ans: 0 },
+            { day: 24, theme: "One-Hit Wednesday", title: "Chumbawamba - Tubthumping", videoId: "2H5uWRjFsGc", shoutout: "Ultimate festival sing-along chorus!", q: "In which English city was Chumbawamba formed?", opts: ["Burnley", "London", "Manchester"], ans: 0 },
+            { day: 25, theme: "Throwback Thursday", title: "Red Hot Chili Peppers - Under the Bridge", videoId: "GLvohMXgcBo", shoutout: "John Frusciante's delicate guitar chords building to a choir finale.", q: "Where did producer Rick Rubin find the lyrics?", opts: ["In Anthony Kiedis' notebook", "On a studio napkin", "In a letter"], ans: 0 },
+            { day: 26, theme: "Funk Friday", title: "Chic - Good Times", videoId: "eKl6EZShaaw", shoutout: "The bassline that launched hip-hop and disco royalty.", q: "Which group sampled 'Good Times' for 'Rapper's Delight'?", opts: ["Sugarhill Gang", "Run-D.M.C.", "Public Enemy"], ans: 0 },
+            { day: 27, theme: "80s Synth Saturday", title: "Prince - 1999", videoId: "rblt256ZwkE", shoutout: "Purple stage lights and Linn LM-1 drum machine magic.", q: "Which drum machine powers the beat of '1999'?", opts: ["Linn LM-1", "Roland TR-808", "Oberheim DMX"], ans: 0 },
+            { day: 28, theme: "Sunday Chill", title: "Bob Marley - Three Little Birds", videoId: "lan-P-_s1eA", shoutout: "Every little thing is gonna be all right.", q: "What inspired the title of 'Three Little Birds'?", opts: ["Birds sitting by Marley's window", "A childhood poem", "Three backup singers"], ans: 0 },
+            { day: 29, theme: "Wildcard Power Jam", title: "The Clash - Rock the Casbah", videoId: "bJ9r8LMU9bQ", shoutout: "Punk energy meets infectious dance-rock piano.", q: "Which Clash member composed the piano, drum, and bass parts?", opts: ["Topper Headon", "Joe Strummer", "Mick Jones"], ans: 0 },
+            { day: 30, theme: "Grand Finale", title: "Queen - Bohemian Rhapsody", videoId: "fJ9rUzIMcZQ", shoutout: "Festival grand finale! Six minutes of operatic rock history.", q: "Roughly how many vocal overdubs created the operatic section?", opts: ["180", "40", "500"], ans: 0 }
         ];
 
-        const PRESEEDED_DEMOS = {
-            "demo1": { title: "Sabrina Carpenter - Espresso", videoId: "eVli-tstM5E", votes: 1 },
-            "demo2": { title: "Chappell Roan - Good Luck, Babe!", videoId: "1RKqOmSkGgM", votes: 2 }
+        const DEFAULT_ENCORE = [
+            { id: "enc_1", title: "Toto - Africa", videoId: "FTQbiNvZqaY", votes: 2, pitchedBy: "Aunt Sarah", q: "In what year did Toto release 'Africa'?", opts: ["1982", "1985", "1979"], ans: 0 },
+            { id: "enc_2", title: "Creedence Clearwater Revival - Fortunate Son", videoId: "ec0XKhAHR5I", votes: 1, pitchedBy: "Uncle Dad", q: "Which album featured 'Fortunate Son' in 1969?", opts: ["Willy and the Poor Boys", "Cosmo's Factory", "Green River"], ans: 0 }
+        ];
+
+        let state = {
+            points: 100,
+            activeTrack: null,
+            activeKey: "day_0",
+            reactions: {},
+            triviaProgress: {},
+            encoreList: [],
+            metrics: { fallbackClicks: 0, promotions: 0 },
+            events: []
         };
 
-        window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('track-date-label').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-            updateLocalPointsDisplay();
-            initLiveSync();
-            setupAuthListener();
-            loadLeaderboard();
-        });
-
-        function getTodayIndex() {
-            const day = new Date().getDate();
-            return (day - 1) % TRACK_ROSTER.length;
+        // On-demand local generator for pitched / promoted festival tracks
+        function generateSetExtras(title, pitchedBy, votes = 1) {
+            return {
+                shoutout: `Encore spotlight for "${title}"—pitched by ${pitchedBy} and lighting up the festival grounds (${votes} ${votes === 1 ? 'vote' : 'votes'}).`,
+                q: `What makes "${title}" stand out on the Uncle Dad festival stage?`,
+                opts: ["Instant crowd sing-along energy", "A slow solo interlude", "A hidden 10-minute ambient intro"],
+                ans: 0
+            };
         }
 
-        function getTodayDateString() {
-            return new Date().toISOString().split('T')[0];
-        }
-
-        function updateLocalPointsDisplay() {
-            const pts = parseInt(localStorage.getItem('udd_local_points') || '0', 10);
-            const el = document.getElementById('local-pts');
-            if (el) el.textContent = pts;
-        }
-
-        function awardPoints(amount) {
-            const current = parseInt(localStorage.getItem('udd_local_points') || '0', 10);
-            localStorage.setItem('udd_local_points', String(current + amount));
-            updateLocalPointsDisplay();
-
-            if (auth.currentUser) {
-                db.ref('users/' + auth.currentUser.uid).transaction((u) => {
-                    if (!u) {
-                        return {
-                            name: auth.currentUser.displayName || auth.currentUser.email.split('@')[0],
-                            streak: 1,
-                            points: amount
-                        };
-                    }
-                    u.points = (u.points || 0) + amount;
-                    return u;
-                });
-            }
-        }
-
-        function initLiveSync() {
-            const currentIndex = getTodayIndex();
-            const scheduledTrack = TRACK_ROSTER[currentIndex];
-            const todayStr = getTodayDateString();
-
-            currentSongRef.on('value', (snapshot) => {
-                const data = snapshot.val();
-                const isFreshOverride = data && data.id && (!data.date || data.date === todayStr);
-
-                if (isFreshOverride) {
-                    setSongDisplay(data.id, data.title, data.comment, data.badge || 'ENCORE HEADLINER');
-                    if (data.trivia) {
-                        renderTrivia({ ...data.trivia, day: 'winner_' + data.id });
-                    } else {
-                        renderTrivia(scheduledTrack);
-                    }
-                } else {
-                    setSongDisplay(scheduledTrack.videoId, scheduledTrack.title, scheduledTrack.shoutout, scheduledTrack.theme);
-                    renderTrivia(scheduledTrack);
-                }
-                renderTimeMachine(currentIndex);
+        function logEvent(type, meta = {}) {
+            const t = state.activeTrack || {};
+            state.events.unshift({
+                type,
+                trackKey: state.activeKey,
+                trackTitle: meta.trackTitle || t.title || 'Unknown Track',
+                meta,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
             });
-
-            suggestionsRef.on('value', (snapshot) => {
-                let suggestions = snapshot.val();
-                if (!suggestions) {
-                    suggestionsRef.set(PRESEEDED_DEMOS);
-                    suggestions = PRESEEDED_DEMOS;
-                }
-                renderVotingList(suggestions);
-            });
-
-            cooldownRef.on('value', (snapshot) => {
-                activeCooldownTarget = snapshot.val() || 0;
-                handleCooldownDisplay();
-            });
+            if (state.events.length > 60) state.events.length = 60;
         }
 
-        function handleCooldownDisplay() {
-            clearInterval(countdownInterval);
-            const banner = document.getElementById('cooldown-banner');
-            const timerText = document.getElementById('cooldown-timer-text');
-            if (!banner || !timerText) return;
-
-            function updateTicker() {
-                const now = Date.now();
-                const remainingMs = activeCooldownTarget - now;
-
-                if (remainingMs > 0) {
-                    banner.style.display = 'block';
-                    const totalSecs = Math.ceil(remainingMs / 1000);
-                    const mins = String(Math.floor(totalSecs / 60)).padStart(2, '0');
-                    const secs = String(totalSecs % 60).padStart(2, '0');
-                    timerText.textContent = `${mins}:${secs}`;
-                } else {
-                    banner.style.display = 'none';
-                    clearInterval(countdownInterval);
-                }
-            }
-
-            updateTicker();
-            if (activeCooldownTarget > Date.now()) {
-                countdownInterval = setInterval(updateTicker, 1000);
-            }
-        }
-
-        function setSongDisplay(id, title, comment, badgeText = "MAIN STAGE SET") {
-            const errorBanner = document.getElementById('embed-error-banner');
-            if (errorBanner) errorBanner.style.display = 'none';
-
-            document.getElementById('yt-frame').src = 'https://www.youtube-nocookie.com/embed/' + id + '?enablejsapi=1';
-            document.getElementById('display-title').textContent = title;
-            document.getElementById('display-shoutout').textContent = comment;
-            document.getElementById('track-badge').textContent = badgeText;
-
-            // Update dynamic stage lighting aura from track cover
-            const aura = document.getElementById('ambient-stage-aura');
-            if (aura) {
-                aura.style.backgroundImage = `url('https://img.youtube.com/vi/${id}/hqdefault.jpg')`;
-            }
-
-            if (lastLoadedSongId && lastLoadedSongId !== id) {
-                triggerStagePyro();
-            }
-            lastLoadedSongId = id;
-
-            const errorLink = document.getElementById('embed-error-link');
-            if (errorLink) errorLink.href = 'https://www.youtube.com/watch?v=' + id;
-
-            setupReactionListener(id);
-        }
-
-        function triggerStagePyro() {
-            const symbols = ['⚡', '🔥', '🎶', '✨', '🤘'];
-            for (let i = 0; i < 8; i++) {
-                setTimeout(() => {
-                    triggerFloatingEmoji(symbols[i % symbols.length]);
-                }, i * 90);
-            }
-        }
-
-        window.addEventListener('message', (event) => {
-            try {
-                const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-                if (data.event === 'onError' && (data.info === 101 || data.info === 150 || data.info === 100)) {
-                    const errorBanner = document.getElementById('embed-error-banner');
-                    if (errorBanner) errorBanner.style.display = 'flex';
-                }
-            } catch (e) {}
-        });
-
-        // --- CROWD ENERGY LIVE REACTIONS & FLOATING EMOJIS ---
-        function sendReaction(type, emoji) {
-            const ref = db.ref('reactions/' + activeSongKey + '/' + type);
-            ref.transaction((val) => (val || 0) + 1);
-            triggerFloatingEmoji(emoji);
-            trackEvent('vibe_reacted', { type: type, song: activeSongKey });
-        }
-
-        function triggerFloatingEmoji(emoji) {
-            const el = document.createElement('div');
-            el.className = 'floating-emoji';
-            el.textContent = emoji;
-            const xPos = window.innerWidth / 2 + (Math.random() * 180 - 90);
-            el.style.left = xPos + 'px';
-            el.style.bottom = '130px';
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 1600);
-        }
-
-        function setupReactionListener(songId) {
-            const nextKey = songId || 'default_track';
-            if (activeSongKey) {
-                db.ref('reactions/' + activeSongKey).off();
-            }
-            activeSongKey = nextKey;
-
-            db.ref('reactions/' + activeSongKey).on('value', (snap) => {
-                const val = snap.val() || {};
-                document.getElementById('cnt-fire').textContent = val.fire || 0;
-                document.getElementById('cnt-classic').textContent = val.classic || 0;
-                document.getElementById('cnt-groove').textContent = val.groove || 0;
-                document.getElementById('cnt-skip').textContent = val.skip || 0;
-            });
-        }
-
-        // --- AUTHENTICATION (VIP PROFILE & STAGE MANAGER PORTAL) ---
-        function setupAuthListener() {
-            auth.onAuthStateChanged((user) => {
-                const authGate = document.getElementById('admin-auth-gate');
-                const adminControls = document.getElementById('admin-controls');
-                const logoutBtn = document.getElementById('admin-logout-btn');
-                const topAuthBtn = document.getElementById('auth-action-btn');
-
-                if (user) {
-                    const displayName = user.displayName || user.email.split('@')[0];
-                    document.getElementById('user-name').textContent = displayName;
-                    document.getElementById('user-avatar').textContent = displayName[0].toUpperCase();
-                    if (topAuthBtn) topAuthBtn.textContent = 'Sign Out';
-
-                    db.ref('users/' + user.uid).on('value', (snap) => {
-                        const u = snap.val() || { streak: 1, points: parseInt(localStorage.getItem('udd_local_points') || '0', 10) };
-                        document.getElementById('user-stats-text').innerHTML = `🔥 ${u.streak || 1}-Day Streak • <span id="local-pts">${u.points || 0}</span> VIP Pts`;
-                    });
-
-                    if (authGate) authGate.style.display = 'none';
-                    if (adminControls) adminControls.style.display = 'block';
-                    if (logoutBtn) logoutBtn.style.display = 'inline-block';
-                } else {
-                    document.getElementById('user-name').textContent = 'Guest VIP';
-                    document.getElementById('user-avatar').textContent = 'UD';
-                    if (topAuthBtn) topAuthBtn.textContent = 'Sign In';
-                    const pts = parseInt(localStorage.getItem('udd_local_points') || '0', 10);
-                    document.getElementById('user-stats-text').innerHTML = `🔥 1-Day Streak • <span id="local-pts">${pts}</span> VIP Pts`;
-
-                    if (authGate) authGate.style.display = 'block';
-                    if (adminControls) adminControls.style.display = 'none';
-                    if (logoutBtn) logoutBtn.style.display = 'none';
-                }
-            });
-        }
-
-        async function toggleUserAuth() {
-            if (auth.currentUser) {
-                await auth.signOut();
-                return;
-            }
-            const email = prompt("Enter your email to sign in or claim your VIP festival pass:");
-            if (!email) return;
-            const password = prompt("Enter a password (at least 6 characters):");
-            if (!password) return;
-
-            try {
-                await auth.signInWithEmailAndPassword(email.trim(), password);
-            } catch (err) {
-                try {
-                    await auth.createUserWithEmailAndPassword(email.trim(), password);
-                } catch (createErr) {
-                    alert("Sign-in error: " + createErr.message);
-                }
-            }
-        }
-
-        async function adminSignIn() {
-            const email = document.getElementById('admin-email').value.trim();
-            const password = document.getElementById('admin-password').value;
-            const errorEl = document.getElementById('admin-auth-error');
-            errorEl.textContent = '';
-
-            try {
-                await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-                await auth.signInWithEmailAndPassword(email, password);
-                document.getElementById('admin-password').value = '';
-            } catch (err) {
-                errorEl.textContent = err.message || 'Authentication failed.';
-            }
-        }
-
-        async function adminSignOut() {
-            await auth.signOut();
-            toggleAdmin();
-        }
-
-        function saveAdminSong() {
-            if (!auth.currentUser) {
-                alert("Access denied: You must be signed in as Stage Manager.");
-                return;
-            }
-
-            const url = document.getElementById('admin-url').value;
-            const title = document.getElementById('admin-title').value || 'Featured Set';
-            const comment = document.getElementById('admin-comment').value || 'Main Stage lineup active.';
-            const videoId = parseYouTubeId(url);
-
-            currentSongRef.set({
-                id: videoId,
-                title: title,
-                comment: comment,
-                badge: "BOB'S HEADLINER",
-                date: getTodayDateString()
-            }).then(() => {
-                alert("Main Stage updated across all connected devices!");
-                toggleAdmin();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }).catch((err) => {
-                alert("Update failed: " + err.message);
-            });
-        }
-
-        function resetToSchedule() {
-            if (!auth.currentUser) {
-                alert("Access denied: You must be signed in as Stage Manager.");
-                return;
-            }
-
-            currentSongRef.remove().then(() => {
-                alert("Reset to today's scheduled festival set!");
-                toggleAdmin();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }).catch((err) => {
-                alert("Reset failed: " + err.message);
-            });
-        }
-
-        // --- REAL-TIME VOTING & FRICTIONLESS PITCHING ---
-        function renderVotingList(suggestions) {
-            const container = document.getElementById('vote-list');
-            const userVotes = JSON.parse(localStorage.getItem('udd_my_votes') || '[]');
-            container.innerHTML = '';
-
-            Object.keys(suggestions || {}).forEach((key) => {
-                const item = suggestions[key];
-                const hasVoted = userVotes.includes(key);
-                const vid = parseYouTubeId(item.videoId);
-                const thumbUrl = `https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
-                const div = document.createElement('div');
-                div.className = 'vote-item';
-                div.innerHTML = `
-                    <div style="display:flex; align-items:center; gap:0.6rem; min-width:0; flex:1;">
-                        <img src="${thumbUrl}" alt="" style="width:54px; height:36px; object-fit:cover; border-radius:0.35rem; flex-shrink:0; background:#000; border:1px solid rgba(0,245,212,0.25);" />
-                        <div style="min-width:0;">
-                            <div style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
-                            <div style="color:var(--accent); font-size:0.74rem; font-weight:700;">🔥 ${item.votes || 0} / ${VOTE_THRESHOLD} Encore Votes</div>
-                        </div>
-                    </div>
-                    <button class="vote-btn-local" onclick="castVote('${key}')" ${hasVoted ? 'disabled' : ''}>
-                        ${hasVoted ? '✓ Voted' : '🤘 Vote'}
-                    </button>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        function openYouTubeSearch() {
-            const query = document.getElementById('pitch-title').value.trim();
-            const searchUrl = query
-                ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query)
-                : 'https://www.youtube.com';
-            window.open(searchUrl, '_blank');
-        }
-
-        async function pasteYouTubeLink() {
-            try {
-                const clipText = await navigator.clipboard.readText();
-                if (clipText) {
-                    document.getElementById('pitch-url').value = clipText.trim();
-                    handlePitchUrlInput();
-                } else {
-                    alert('Clipboard is empty. Copy a YouTube link first, then tap Paste Link!');
-                }
-            } catch (err) {
-                document.getElementById('pitch-url').focus();
-                alert('Tap inside the YouTube Link box and select Paste.');
-            }
-        }
-
-        let pitchLookupTimeout = null;
-        function handlePitchUrlInput() {
-            clearTimeout(pitchLookupTimeout);
-            const rawUrl = document.getElementById('pitch-url').value.trim();
-            const previewCard = document.getElementById('pitch-preview-card');
-            const previewThumb = document.getElementById('pitch-preview-thumb');
-            const previewStatus = document.getElementById('pitch-preview-status');
-            const previewName = document.getElementById('pitch-preview-name');
-            const titleInput = document.getElementById('pitch-title');
-
-            if (!rawUrl) {
-                if (previewCard) previewCard.style.display = 'none';
-                return;
-            }
-
-            const videoId = extractStrictYouTubeId(rawUrl);
-            if (!videoId) {
-                if (previewCard) previewCard.style.display = 'none';
-                return;
-            }
-
-            previewCard.style.display = 'flex';
-            previewThumb.src = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
-            previewStatus.style.color = 'var(--accent)';
-            previewStatus.textContent = 'Scanning stage feed...';
-            previewName.textContent = titleInput.value.trim() || `Video ID: ${videoId}`;
-
-            pitchLookupTimeout = setTimeout(async () => {
-                try {
-                    const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
-                    if (!res.ok) {
-                        previewStatus.style.color = 'var(--danger)';
-                        previewStatus.textContent = '⚠️ Embed restricted by artist — try an Official Audio/Lyric video';
-                        return;
-                    }
-                    const data = await res.json();
-                    const cleanTitle = (data.title || '').replace(/\s*\((Official\s*)?(Music\s*)?(Video|Audio|Lyric\s*Video|HD|4K)\)/gi, '').trim();
-                    if (cleanTitle && !titleInput.value.trim()) {
-                        titleInput.value = cleanTitle;
-                    }
-                    previewStatus.style.color = 'var(--success)';
-                    previewStatus.textContent = '✅ Verified Stage Ready';
-                    previewName.textContent = titleInput.value.trim() || cleanTitle;
-                } catch (e) {
-                    previewStatus.style.color = 'var(--accent)';
-                    previewStatus.textContent = 'Ready to Pitch';
-                }
-            }, 300);
-        }
-
-        function quickPitch(title, videoId) {
-            submitPitchEntry(title, videoId);
-        }
-
-        function extractStrictYouTubeId(input) {
-            if (!input) return null;
-            input = input.trim();
-            if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
-            const match = input.match(/(?:youtu\.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|&v=)([a-zA-Z0-9_-]{11})/);
-            return match ? match[1] : null;
-        }
-
-        function castVote(suggestionKey) {
-            const userVotes = JSON.parse(localStorage.getItem('udd_my_votes') || '[]');
-            if (userVotes.includes(suggestionKey)) return;
-
-            userVotes.push(suggestionKey);
-            localStorage.setItem('udd_my_votes', JSON.stringify(userVotes));
-            awardPoints(10);
-            trackEvent('cast_vote', { suggestion_id: suggestionKey });
-
-            // Increment vote count only — the AI Trivia Bridge exclusively promotes winners with custom trivia
-            const itemRef = db.ref('suggestions/' + suggestionKey);
-            itemRef.transaction((item) => {
-                if (item) {
-                    item.votes = (item.votes || 0) + 1;
-                }
-                return item;
-            });
-        }
-
-        async function addPitch() {
-            const rawUrl = document.getElementById('pitch-url').value.trim();
-            let title = document.getElementById('pitch-title').value.trim();
-            const videoId = extractStrictYouTubeId(rawUrl);
-
-            if (!videoId && !title) {
-                alert('Paste a YouTube link or tap a festival anthem below!');
-                return;
-            }
-            if (!videoId) {
-                alert('Please paste a valid YouTube link or 11-character Video ID.');
-                return;
-            }
-
-            if (!title) {
-                try {
-                    const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
-                    if (res.ok) {
-                        const data = await res.json();
-                        title = (data.title || '').replace(/\s*\((Official\s*)?(Music\s*)?(Video|Audio|Lyric\s*Video|HD|4K)\)/gi, '').trim();
-                    }
-                } catch (e) {}
-            }
-            if (!title) title = `YouTube Track (${videoId})`;
-
-            submitPitchEntry(title, videoId);
-        }
-
-        function submitPitchEntry(title, videoId) {
-            awardPoints(25);
-            trackEvent('pitch_submitted', { song_title: title });
-            const newRef = suggestionsRef.push({
-                title: title,
-                videoId: videoId,
-                votes: 1
-            });
-            const userVotes = JSON.parse(localStorage.getItem('udd_my_votes') || '[]');
-            userVotes.push(newRef.key);
-            localStorage.setItem('udd_my_votes', JSON.stringify(userVotes));
-
-            document.getElementById('pitch-title').value = '';
-            document.getElementById('pitch-url').value = '';
-            const previewCard = document.getElementById('pitch-preview-card');
-            if (previewCard) previewCard.style.display = 'none';
-            triggerFloatingEmoji('🎟️');
-        }
-
-        // --- SOUNDCHECK TRIVIA (2-STRIKE RULE WITH GREEN HIGHLIGHT AFTER 2 WRONG GUESSES) ---
-        function renderTrivia(track) {
-            document.getElementById('trivia-q').textContent = track.q;
-            const container = document.getElementById('trivia-options');
-            container.innerHTML = '';
-            const res = document.getElementById('trivia-result');
-            const badge = document.getElementById('trivia-tries-badge');
-            res.textContent = '';
-            if (badge) badge.textContent = '2 Tries Left';
-
-            const storageKey = 'udd_trivia_guesses_day_' + track.day;
-            const ptsKey = 'udd_trivia_pts_day_' + track.day;
-            let savedGuesses = JSON.parse(localStorage.getItem(storageKey) || '[]');
-
-            function updateBoardState(justSolved = false) {
-                const allBtns = container.querySelectorAll('.trivia-btn');
-                const hasCorrect = savedGuesses.includes(track.ans);
-                const outOfTries = savedGuesses.length >= 2 && !hasCorrect;
-                const isFinished = hasCorrect || outOfTries;
-
-                allBtns.forEach((b, bIdx) => {
-                    b.classList.remove('correct', 'incorrect');
-                    if (savedGuesses.includes(bIdx)) {
-                        b.disabled = true;
-                        if (bIdx === track.ans) {
-                            b.classList.add('correct');
-                        } else {
-                            b.classList.add('incorrect');
-                        }
-                    } else if (isFinished) {
-                        b.disabled = true;
-                        // Highlight the correct answer in green after two incorrect guesses
-                        if (outOfTries && bIdx === track.ans) {
-                            b.classList.add('correct');
-                        }
-                    } else {
-                        b.disabled = false;
-                    }
-                });
-
-                if (hasCorrect) {
-                    if (badge) badge.textContent = 'VIP Unlocked!';
-                    res.style.color = 'var(--success)';
-                    if (justSolved && !localStorage.getItem(ptsKey)) {
-                        localStorage.setItem(ptsKey, '1');
-                        awardPoints(100);
-                        triggerStagePyro();
-                    }
-                    res.textContent = savedGuesses.length === 1
-                        ? "🎯 Soundcheck Nailed! First try (+100 VIP Pts) — pure music lore!"
-                        : "🎯 Clutched it on your second try (+100 VIP Pts)!";
-                } else if (outOfTries) {
-                    if (badge) badge.textContent = '0 Tries Left';
-                    res.style.color = 'var(--danger)';
-                    res.textContent = `❌ Out of tries! The correct answer is highlighted in green: ${track.opts[track.ans]}`;
-                } else if (savedGuesses.length === 1) {
-                    if (badge) badge.textContent = '1 Try Left';
-                    res.style.color = 'var(--danger)';
-                    res.textContent = "⚠️ Off beat! You have 1 try left.";
-                }
-            }
-
-            track.opts.forEach((opt, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'trivia-btn';
-                btn.textContent = opt;
-
-                btn.onclick = () => {
-                    if (savedGuesses.includes(idx) || btn.disabled) return;
-                    savedGuesses.push(idx);
-                    localStorage.setItem(storageKey, JSON.stringify(savedGuesses));
-                    const isCorrect = (idx === track.ans);
-                    trackEvent('trivia_answered', { day: track.day, attempt: savedGuesses.length, is_correct: isCorrect });
-                    updateBoardState(isCorrect);
+        function loadState() {
+            const saved = localStorage.getItem('udd_festival_v1');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = {
+                    ...state,
+                    ...parsed,
+                    metrics: { fallbackClicks: 0, promotions: 0, ...(parsed.metrics || {}) },
+                    events: Array.isArray(parsed.events) ? parsed.events : []
                 };
-
-                container.appendChild(btn);
-            });
-
-            if (savedGuesses.length > 0) {
-                updateBoardState(false);
+            } else {
+                const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
+                const todayItem = FESTIVAL_SETLIST[todayIdx];
+                state.activeKey = 'day_' + todayIdx;
+                state.activeTrack = {
+                    badge: `MAIN STAGE • DAY ${todayItem.day} (${todayItem.theme})`,
+                    title: todayItem.title,
+                    videoId: todayItem.videoId,
+                    shoutout: todayItem.shoutout,
+                    q: todayItem.q,
+                    opts: todayItem.opts,
+                    ans: todayItem.ans
+                };
+                state.encoreList = JSON.parse(JSON.stringify(DEFAULT_ENCORE));
+                logEvent('stage_loaded', { source: 'daily_schedule' });
+                saveState();
             }
         }
 
-        // --- VIP LEADERBOARD ---
-        function loadLeaderboard() {
-            const lb = document.getElementById('leaderboard-list');
-            if (!lb) return;
-
-            db.ref('users').orderByChild('points').limitToLast(10).on('value', (snap) => {
-                const data = snap.val();
-                let entries = [];
-                if (data) {
-                    Object.values(data).forEach((u) => {
-                        entries.push({
-                            name: u.name || 'Festival VIP',
-                            streak: u.streak || 1,
-                            points: u.points || 0
-                        });
-                    });
-                }
-                if (entries.length === 0) {
-                    entries = [
-                        { name: 'Uncle Dad', streak: 14, points: 1450 },
-                        { name: 'Sarah', streak: 9, points: 920 },
-                        { name: 'Arduino-Blade', streak: 5, points: 680 }
-                    ];
-                }
-                entries.sort((a, b) => b.points - a.points);
-                lb.innerHTML = '';
-                entries.forEach((f, idx) => {
-                    const div = document.createElement('div');
-                    div.className = 'rank-item';
-                    div.innerHTML = `<span><strong style="color:var(--neon-magenta);">#${idx + 1}</strong> ${escapeHtml(f.name)}</span><span>🔥 ${f.streak}d • <strong style="color:var(--accent);">${f.points} VIP pts</strong></span>`;
-                    lb.appendChild(div);
-                });
-            });
+        function saveState() {
+            localStorage.setItem('udd_festival_v1', JSON.stringify(state));
         }
 
-        // --- 30-DAY FESTIVAL SETLIST ARCHIVE ---
-        function renderTimeMachine(currentIndex, filterTerm = '') {
-            const list = document.getElementById('archive-list');
-            list.innerHTML = '';
-            const term = filterTerm.toLowerCase().trim();
-
-            TRACK_ROSTER.forEach((item, idx) => {
-                if (term) {
-                    const matchTitle = item.title.toLowerCase().includes(term);
-                    const matchTheme = item.theme.toLowerCase().includes(term);
-                    if (!matchTitle && !matchTheme) return;
-                }
-
-                const isToday = (idx === currentIndex);
-                const div = document.createElement('div');
-                div.className = 'time-machine-item';
-                div.style.borderLeft = isToday ? '3px solid var(--neon-magenta)' : '1px solid rgba(255,255,255,0.09)';
-                div.innerHTML = `
-                    <span>
-                        <strong style="color:var(--accent);">Set ${item.day}</strong> <span style="color:var(--text-muted);font-size:0.75rem;">(${item.theme})</span>: 
-                        ${escapeHtml(item.title)}
-                        ${isToday ? '<span style="color:var(--neon-magenta); font-weight:800; margin-left:4px;">[LIVE TONIGHT]</span>' : ''}
-                    </span>
-                    <span style="color: var(--accent); font-size: 0.75rem; font-weight:800; white-space:nowrap; margin-left:8px;">▶ Stage</span>
-                `;
-                div.onclick = () => {
-                    setSongDisplay(item.videoId, item.title, `[Setlist Archive - Day ${item.day}] ${item.shoutout}`, `SET ${item.day} ARCHIVE`);
-                    renderTrivia(item);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                };
-                list.appendChild(div);
-            });
+        function resetFestivalState() {
+            localStorage.removeItem('udd_festival_v1');
+            state = {
+                points: 100,
+                activeTrack: null,
+                activeKey: "day_0",
+                reactions: {},
+                triviaProgress: {},
+                encoreList: [],
+                metrics: { fallbackClicks: 0, promotions: 0 },
+                events: []
+            };
+            loadState();
+            renderAll();
+            switchTab('stage');
         }
 
-        function filterArchive() {
-            const term = document.getElementById('archive-filter').value;
-            renderTimeMachine(getTodayIndex(), term);
+        function extractYouTubeId(input) {
+            if (!input) return '';
+            const clean = input.trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
+            const match = clean.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : '';
         }
 
         function switchTab(tabName) {
-            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
             document.getElementById('panel-' + tabName).classList.add('active');
-            document.getElementById('tab-' + tabName + '-btn').classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+            if (tabName === 'stats') renderStats();
         }
 
-        function resetLocalLocks() {
-            Object.keys(localStorage).forEach((k) => {
-                if (k.startsWith('udd_trivia_') || k === 'udd_my_votes') {
-                    localStorage.removeItem(k);
-                }
-            });
-            location.reload();
+        function renderAll() {
+            document.getElementById('vip-points').textContent = state.points;
+            renderStage();
+            renderTrivia();
+            renderEncoreBoard();
+            renderSetlistArchive();
+            renderStats();
         }
 
-        function toggleAdmin() {
-            const ap = document.getElementById('panel-admin');
-            const isOpening = ap.style.display === 'none' || ap.style.display === '';
-            if (!isOpening && auth.currentUser) {
-                auth.signOut();
-            }
-            ap.style.display = isOpening ? 'block' : 'none';
-            if (isOpening) ap.scrollIntoView({ behavior: 'smooth' });
-        }
+        function renderStage() {
+            const t = state.activeTrack;
+            const cleanId = extractYouTubeId(t.videoId) || 'dQw4w9WgXcQ';
 
-        function parseYouTubeId(input) {
-            if (!input) return 'TUVcZfQe-Kw';
-            input = input.trim();
-            if (input.length === 11) return input;
-            const match = input.match(/(?:youtu\.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|&v=)([^#&?]*)/);
-            return (match && match[1].length === 11) ? match[1] : 'TUVcZfQe-Kw';
-        }
+            document.getElementById('stage-status-badge').textContent = t.badge || 'MAIN STAGE • FEATURED SET';
+            document.getElementById('player-title').textContent = t.title;
+            document.getElementById('player-shoutout').textContent = t.shoutout;
+            document.getElementById('player-yt-link').href = `https://www.youtube.com/watch?v=${cleanId}`;
 
-        async function shareApp(platform) {
-            trackEvent('share_clicked', { platform: platform });
-            const shareData = {
-                title: "Uncle Dad's — Neon Night Rave Festival",
-                text: "Join Uncle Dad's Song of the Day Festival! Main Stage daily drops, crowd energy, soundcheck trivia, and encore voting:",
-                url: window.location.href
-            };
-
-            if (platform === 'native') {
-                if (navigator.share) {
-                    try {
-                        await navigator.share(shareData);
-                        return;
-                    } catch (e) {}
-                }
-                navigator.clipboard.writeText(shareData.url);
-                alert('Festival link copied to clipboard!');
-                return;
+            const iframe = document.getElementById('yt-iframe');
+            const targetSrc = `https://www.youtube.com/embed/${cleanId}?rel=0`;
+            if (iframe.src !== targetSrc) {
+                iframe.src = targetSrc;
             }
 
-            if (platform === 'whatsapp') {
-                window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url));
+            const rx = state.reactions[state.activeKey] || { fire: 0, horn: 0, dance: 0, encore: 0 };
+            document.getElementById('rx-fire').textContent = rx.fire || 0;
+            document.getElementById('rx-horn').textContent = rx.horn || 0;
+            document.getElementById('rx-dance').textContent = rx.dance || 0;
+            document.getElementById('rx-encore').textContent = rx.encore || 0;
+        }
+
+        function recordFallbackClick() {
+            state.metrics.fallbackClicks += 1;
+            logEvent('fallback_clicked', { videoId: state.activeTrack.videoId });
+            saveState();
+            renderStats();
+        }
+
+        function triggerReaction(type, emoji) {
+            if (!state.reactions[state.activeKey]) {
+                state.reactions[state.activeKey] = { fire: 0, horn: 0, dance: 0, encore: 0 };
+            }
+            state.reactions[state.activeKey][type] += 1;
+            logEvent('reaction_sent', { reaction: type });
+            saveState();
+            renderStage();
+            renderStats();
+
+            const floater = document.createElement('div');
+            floater.className = 'floating-emoji';
+            floater.textContent = emoji;
+            floater.style.left = (window.innerWidth / 2 + (Math.random() * 140 - 70)) + 'px';
+            floater.style.bottom = '110px';
+            document.body.appendChild(floater);
+            setTimeout(() => floater.remove(), 1400);
+        }
+
+        function renderTrivia() {
+            const t = state.activeTrack;
+            if (!state.triviaProgress[state.activeKey]) {
+                state.triviaProgress[state.activeKey] = { tries: 2, solved: false };
+            }
+            const prog = state.triviaProgress[state.activeKey];
+
+            document.getElementById('trivia-question').textContent = t.q;
+            document.getElementById('trivia-tries-label').textContent = `Tries: ${prog.tries} / 2`;
+
+            const optsBox = document.getElementById('trivia-options');
+            const feedback = document.getElementById('trivia-feedback');
+            optsBox.innerHTML = '';
+
+            if (prog.solved) {
+                feedback.style.color = '#4ade80';
+                feedback.textContent = '🎉 Backstage Pass Unlocked! +100 VIP Points earned for this set.';
+            } else if (prog.tries <= 0) {
+                feedback.style.color = '#f87171';
+                feedback.textContent = '🔒 Out of tries for this set! Switch sets or promote an encore track.';
             } else {
-                navigator.clipboard.writeText(shareData.url);
-                alert('Festival link copied to clipboard!');
+                feedback.textContent = '';
             }
+
+            t.opts.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'trivia-opt-btn';
+                btn.textContent = optText;
+                btn.disabled = prog.solved || prog.tries <= 0;
+                btn.onclick = () => {
+                    if (prog.solved || prog.tries <= 0) return;
+
+                    if (idx === t.ans) {
+                        prog.solved = true;
+                        state.points += 100;
+                        logEvent('trivia_solved', { triesLeft: prog.tries });
+                        saveState();
+                        renderAll();
+                    } else {
+                        prog.tries -= 1;
+                        logEvent('trivia_miss', { triesLeft: prog.tries });
+                        saveState();
+                        renderTrivia();
+                        if (prog.tries > 0) {
+                            const fb = document.getElementById('trivia-feedback');
+                            fb.style.color = '#fbbf24';
+                            fb.textContent = `❌ Not quite! ${prog.tries} try remaining.`;
+                        } else {
+                            logEvent('trivia_locked', {});
+                            saveState();
+                        }
+                        renderStats();
+                    }
+                };
+                optsBox.appendChild(btn);
+            });
         }
 
-        // --- IN-APP FEEDBACK LOGIC ---
-        function openFeedbackModal() {
-            const modal = document.getElementById('feedback-modal');
-            const status = document.getElementById('feedback-status');
-            if (status) status.textContent = '';
-            if (modal) modal.classList.add('active');
-        }
+        function renderEncoreBoard() {
+            const list = document.getElementById('encore-list');
+            list.innerHTML = '';
 
-        function closeFeedbackModal(e) {
-            const modal = document.getElementById('feedback-modal');
-            if (modal) modal.classList.remove('active');
-        }
-
-        function submitFeedback() {
-            const nameInput = document.getElementById('feedback-name');
-            const msgInput = document.getElementById('feedback-msg');
-            const status = document.getElementById('feedback-status');
-            const message = msgInput.value.trim();
-            const sender = nameInput.value.trim() || 'Anonymous VIP';
-
-            if (!message) {
-                status.style.color = 'var(--danger)';
-                status.textContent = 'Please type a message before sending.';
+            if (state.encoreList.length === 0) {
+                list.innerHTML = '<div style="color:var(--text-muted); font-size:0.88rem; padding:0.5rem;">No tracks waiting in the Encore queue. Pitch one below!</div>';
                 return;
             }
 
-            status.style.color = 'var(--accent)';
-            status.textContent = 'Sending...';
+            state.encoreList.forEach((item, index) => {
+                const cleanId = extractYouTubeId(item.videoId) || 'dQw4w9WgXcQ';
+                const row = document.createElement('div');
+                row.className = 'track-row';
+                row.innerHTML = `
+                    <div class="track-row-left">
+                        <img class="thumb-img" src="https://img.youtube.com/vi/${cleanId}/mqdefault.jpg" alt="Cover">
+                        <div style="min-width:0;">
+                            <div style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
+                            <div style="color:var(--text-muted); font-size:0.76rem;">Pitched by ${escapeHtml(item.pitchedBy)} • 🔥 ${item.votes} / ${VOTE_GOAL} Votes</div>
+                        </div>
+                    </div>
+                    <button class="action-btn" onclick="voteEncore(${index})">👍 Vote</button>
+                `;
+                list.appendChild(row);
+            });
+        }
 
-            feedbackRef.push({
-                sender: sender,
-                message: message,
-                device: /Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
-                timestamp: firebase.database.ServerValue.TIMESTAMP
-            }).then(() => {
-                msgInput.value = '';
-                nameInput.value = '';
-                status.style.color = 'var(--success)';
-                status.textContent = '✅ Thanks! Your note was sent straight to Bob.';
-                setTimeout(() => {
-                    document.getElementById('feedback-modal').classList.remove('active');
-                }, 1500);
-            }).catch((err) => {
-                status.style.color = 'var(--danger)';
-                status.textContent = 'Error sending: ' + err.message;
+        function voteEncore(index) {
+            const item = state.encoreList[index];
+            item.votes += 1;
+            logEvent('encore_vote', { trackTitle: item.title, votes: item.votes });
+
+            if (item.votes >= VOTE_GOAL) {
+                const generated = generateSetExtras(item.title, item.pitchedBy, item.votes);
+                state.activeKey = 'encore_' + Date.now();
+                state.activeTrack = {
+                    badge: 'ENCORE HEADLINER • CROWD WINNER',
+                    title: item.title,
+                    videoId: item.videoId,
+                    shoutout: item.shoutout || generated.shoutout,
+                    q: item.q || generated.q,
+                    opts: item.opts || generated.opts,
+                    ans: typeof item.ans === 'number' ? item.ans : generated.ans
+                };
+                state.encoreList.splice(index, 1);
+                state.points += 50;
+                state.metrics.promotions += 1;
+                logEvent('encore_promoted', { trackTitle: item.title, votes: item.votes });
+                saveState();
+                renderAll();
+                switchTab('stage');
+            } else {
+                saveState();
+                renderEncoreBoard();
+                renderStats();
+            }
+        }
+
+        function pitchTrack() {
+            const title = document.getElementById('pitch-title').value.trim();
+            const rawUrl = document.getElementById('pitch-url').value.trim();
+            const videoId = extractYouTubeId(rawUrl);
+
+            if (!title) return alert('Enter the artist and song title.');
+            if (!videoId) return alert('Paste a valid YouTube link or 11-character video ID.');
+
+            const extras = generateSetExtras(title, 'You', 1);
+
+            state.encoreList.push({
+                id: 'enc_' + Date.now(),
+                title,
+                videoId,
+                votes: 1,
+                pitchedBy: 'You',
+                shoutout: extras.shoutout,
+                q: extras.q,
+                opts: extras.opts,
+                ans: extras.ans
+            });
+
+            state.points += 25;
+            logEvent('track_pitched', { trackTitle: title, videoId });
+            document.getElementById('pitch-title').value = '';
+            document.getElementById('pitch-url').value = '';
+            saveState();
+            renderAll();
+        }
+
+        function renderSetlistArchive() {
+            const container = document.getElementById('setlist-container');
+            container.innerHTML = '';
+            const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
+
+            FESTIVAL_SETLIST.forEach((item, idx) => {
+                const isToday = idx === todayIdx;
+                const row = document.createElement('div');
+                row.className = 'track-row';
+                row.style.cursor = 'pointer';
+                if (isToday) row.style.borderColor = 'var(--sunset-amber)';
+
+                row.innerHTML = `
+                    <div class="track-row-left">
+                        <img class="thumb-img" src="https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg" alt="Set">
+                        <div style="min-width:0;">
+                            <div style="font-weight:700; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                Day ${item.day}: ${escapeHtml(item.title)}
+                            </div>
+                            <div style="color:var(--text-muted); font-size:0.75rem;">
+                                ${item.theme} ${isToday ? '• ⭐ TODAY\'S SCHEDULED SET' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <span style="color:var(--stage-gold); font-weight:800; font-size:0.78rem;">▶ Play</span>
+                `;
+
+                row.onclick = () => {
+                    state.activeKey = 'day_' + idx;
+                    state.activeTrack = {
+                        badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`,
+                        title: item.title,
+                        videoId: item.videoId,
+                        shoutout: item.shoutout,
+                        q: item.q,
+                        opts: item.opts,
+                        ans: item.ans
+                    };
+                    logEvent('setlist_selected', { day: item.day, trackTitle: item.title });
+                    saveState();
+                    renderAll();
+                    switchTab('stage');
+                };
+
+                container.appendChild(row);
+            });
+        }
+
+        function renderStats() {
+            let totalReactions = 0;
+            Object.values(state.reactions || {}).forEach(r => {
+                totalReactions += (r.fire || 0) + (r.horn || 0) + (r.dance || 0) + (r.encore || 0);
+            });
+
+            let solvedCount = 0;
+            let lockedCount = 0;
+            Object.values(state.triviaProgress || {}).forEach(p => {
+                if (p.solved) solvedCount += 1;
+                else if (p.tries <= 0) lockedCount += 1;
+            });
+
+            document.getElementById('kpi-reactions').textContent = totalReactions;
+            document.getElementById('kpi-fallbacks').textContent = state.metrics.fallbackClicks || 0;
+            document.getElementById('kpi-trivia').textContent = `${solvedCount} / ${lockedCount}`;
+            document.getElementById('kpi-promos').textContent = state.metrics.promotions || 0;
+
+            const logContainer = document.getElementById('event-log-list');
+            logContainer.innerHTML = '';
+
+            if (!state.events.length) {
+                logContainer.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem;">No events recorded yet.</div>';
+                return;
+            }
+
+            state.events.slice(0, 25).forEach(ev => {
+                const div = document.createElement('div');
+                div.className = 'event-item';
+                div.innerHTML = `
+                    <span><strong style="color:var(--sunset-amber);">${escapeHtml(ev.type)}</strong> • ${escapeHtml(ev.trackTitle)}</span>
+                    <span style="color:var(--text-muted); white-space:nowrap;">${escapeHtml(ev.time)}</span>
+                `;
+                logContainer.appendChild(div);
             });
         }
 
         function escapeHtml(str) {
-            return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag] || tag));
         }
 
-        let deferredPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-        });
-
-        function showInstallHelp() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
-            } else {
-                document.getElementById('install-modal').classList.add('active');
-            }
-        }
-
-        function closeInstallModal(e) {
-            document.getElementById('install-modal').classList.remove('active');
-        }
+        loadState();
+        renderAll();
     </script>
 </body>
 </html>
