@@ -472,10 +472,53 @@
                 grid-template-columns: repeat(4, 1fr);
             }
         }
+    
+        /* Solo Testing Soundcheck Gate */
+        .solo-gate-screen {
+            display: none;
+            max-width: 460px;
+            margin: 3rem auto;
+            background: var(--stage-surface);
+            border: 1.5px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.72);
+            text-align: center;
+        }
+        .solo-gate-screen.active {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .solo-gate-screen input {
+            background: var(--bg-night);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            padding: 0.68rem 0.85rem;
+            border-radius: 0.55rem;
+            font-size: 0.92rem;
+            text-align: center;
+            letter-spacing: 0.12em;
+        }
+        .festival-shell.gated-hidden {
+            display: none;
+        }
     </style>
 </head>
 <body>
-    <div class="festival-shell">
+        <!-- SOLO SOUNDCHECK GATE (LOCKS ACCESS TO TESTER WHILE TRUE) -->
+    <div class="solo-gate-screen" id="solo-gate-screen">
+        <div class="stage-badge" style="align-self:center;">🔒 SOUNDCHECK IN PROGRESS</div>
+        <h2 style="margin:0; font-size:1.35rem; color:var(--stage-gold);">Backstage Closed to Guests</h2>
+        <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+            Uncle Dad is running solo tests on playback, sync, and scoring so Wave 1 starts fresh. Enter the tester PIN to enter.
+        </p>
+        <input type="password" id="solo-pin-input" placeholder="Tester PIN" onkeydown="if(event.key==='Enter') unlockSoloGate()">
+        <button class="action-btn" style="padding:0.7rem;" onclick="unlockSoloGate()">Enter Solo Soundcheck</button>
+        <div id="solo-gate-error" style="font-size:0.8rem; color:#f87171; min-height:1.1em;"></div>
+    </div>
+
+    <div class="festival-shell gated-hidden" id="festival-shell">
         <div class="wristband-bar">
             <span>🎟️ VIP PASS • <span id="vip-points">100</span> PTS</span>
             <button class="reset-pill" onclick="resetFestivalState()">↺ Reset Demo</button>
@@ -738,8 +781,53 @@
                 metrics: { fallbackClicks: 0, promotions: 0 },
                 events: []
             };
+            
+        // Flip SOLO_LOCK_ENABLED to false when opening the app to your Wave 1 family & friends
+        const SOLO_LOCK_ENABLED = true;
+        const SOLO_PIN = "1979";
+        const SOLO_UNLOCK_KEY = "udd_solo_unlocked_v1";
+        let appBooted = false;
+
+        function isSoloUnlocked() {
+            if (!SOLO_LOCK_ENABLED) return true;
+            return sessionStorage.getItem(SOLO_UNLOCK_KEY) === "1";
+        }
+
+        function unlockSoloGate() {
+            const pin = document.getElementById("solo-pin-input").value.trim();
+            const errEl = document.getElementById("solo-gate-error");
+            if (pin !== SOLO_PIN) {
+                errEl.textContent = "Incorrect tester PIN.";
+                return;
+            }
+            errEl.textContent = "";
+            sessionStorage.setItem(SOLO_UNLOCK_KEY, "1");
+            applySoloGate();
+        }
+
+        function bootFestivalApp() {
+            if (appBooted) return;
+            appBooted = true;
             loadState();
+            if (typeof initFirebase === "function") initFirebase();
             renderAll();
+            if (typeof loadYouTubeApi === "function") loadYouTubeApi();
+        }
+
+        function applySoloGate() {
+            const gateEl = document.getElementById("solo-gate-screen");
+            const shellEl = document.getElementById("festival-shell");
+            if (isSoloUnlocked()) {
+                gateEl.classList.remove("active");
+                shellEl.classList.remove("gated-hidden");
+                bootFestivalApp();
+            } else {
+                gateEl.classList.add("active");
+                shellEl.classList.add("gated-hidden");
+            }
+        }
+
+        applySoloGate();
             switchTab('stage');
         }
 
