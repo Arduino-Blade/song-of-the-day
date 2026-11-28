@@ -673,8 +673,8 @@
             const code = event && typeof event.data === 'number' ? event.data : 0;
             const failedId = candidateQueue[candidateIdx] || (state.activeTrack && state.activeTrack.videoId) || '';
 
-            // Try next backup video ID for the same track before surfacing the error banner
-            if (candidateIdx + 1 < candidateQueue.length) {
+            // Only cycle through this track's own candidate IDs; never jump to an unrelated track
+            if (Array.isArray(candidateQueue) && candidateIdx + 1 < candidateQueue.length) {
                 candidateIdx += 1;
                 const nextId = candidateQueue[candidateIdx];
                 const nextUrl = `https://www.youtube.com/watch?v=${nextId}`;
@@ -686,6 +686,10 @@
                 ensurePlayer(nextId);
                 return;
             }
+
+            // All candidates for this track failed: stop cycling and show recovery controls
+            candidateQueue = [];
+            candidateIdx = 0;
 
             const reasons = {
                 2: "Invalid video ID format.",
@@ -700,10 +704,10 @@
             document.getElementById('banner-yt-link').href = searchFallbackUrl;
             document.getElementById('embed-error-title').textContent = `Stage Embed Blocked (Error ${code || 'Playback'})`;
             document.getElementById('embed-error-msg').textContent =
-                `${reasons[code] || 'All embedded sources for this track were blocked.'} Find a playable upload on YouTube or skip to the next setlist track.`;
+                `${reasons[code] || 'No playable embedded video was found for this track.'} Search YouTube for this song or skip to the next setlist track.`;
             document.getElementById('embed-error-banner').classList.add('visible');
             document.getElementById('player-yt-link').classList.add('highlighted');
-            logEvent('player_error', { errorCode: code, videoId: failedId });
+            logEvent('player_error', { errorCode: code, videoId: failedId, stopped: true });
             saveState();
             renderStats();
         }
@@ -725,7 +729,8 @@
         };
 
         function ensurePlayer(videoId) {
-            const cleanId = extractYouTubeId(videoId) || 'dQw4w9WgXcQ';
+            const cleanId = extractYouTubeId(videoId);
+            if (!cleanId) return;
             pendingVideoId = cleanId;
             if (!ytApiReady || !window.YT || !window.YT.Player) return;
 
