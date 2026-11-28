@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Uncle Dad's Music Festival • Song of the Day</title>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <style>
         :root {
             --bg-night: #090d16;
@@ -16,7 +18,7 @@
             --teal-pass: #14b8a6;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --border: rgba(245, 158, 11, 0.25);
+            --border: rgba(245, 158, 11, 0.28);
             --border-subtle: rgba(255, 255, 255, 0.1);
         }
 
@@ -29,451 +31,11 @@
                 radial-gradient(circle at top, #1e1b4b 0%, var(--bg-night) 68%);
             color: var(--text-main);
             margin: 0;
-            padding: 0.85rem;
-            padding-bottom: 4rem;
+            padding: 0.75rem;
+            padding-bottom: 4.5rem;
             min-height: 100vh;
         }
 
-        .festival-shell {
-            max-width: 660px;
-            margin: 0 auto;
-            background: var(--stage-surface);
-            border-radius: 1.1rem;
-            border: 1.5px solid var(--border);
-            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.68);
-            overflow: hidden;
-            transition: max-width 0.2s ease;
-        }
-
-        .wristband-bar {
-            background: linear-gradient(90deg, var(--festival-coral), var(--sunset-amber), var(--teal-pass));
-            color: #090d16;
-            padding: 0.6rem 1.1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 800;
-            font-size: 0.8rem;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-        }
-        .reset-pill {
-            background: rgba(9, 13, 22, 0.88);
-            color: var(--stage-gold);
-            border: 1px solid rgba(253, 224, 71, 0.25);
-            padding: 0.28rem 0.7rem;
-            border-radius: 999px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .reset-pill:hover { background: #000; }
-
-        .header-banner {
-            padding: 1.25rem 1.25rem 0.55rem 1.25rem;
-            text-align: center;
-        }
-        .stage-badge {
-            display: inline-block;
-            background: rgba(245, 158, 11, 0.14);
-            color: var(--sunset-amber);
-            border: 1px solid rgba(245, 158, 11, 0.55);
-            padding: 0.22rem 0.72rem;
-            border-radius: 999px;
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 0.45rem;
-        }
-        h1 {
-            margin: 0;
-            font-size: 1.5rem;
-            line-height: 1.2;
-            letter-spacing: -0.02em;
-            background: linear-gradient(90deg, #ffffff 0%, var(--stage-gold) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .nav-tabs {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 0.45rem;
-            padding: 0.85rem 1.25rem 1rem 1.25rem;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .nav-tab {
-            background: var(--stage-card);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            padding: 0.62rem 0.25rem;
-            border-radius: 0.65rem;
-            font-weight: 700;
-            font-size: 0.78rem;
-            cursor: pointer;
-            text-align: center;
-            transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
-        }
-        .nav-tab:hover {
-            color: var(--text-main);
-            border-color: rgba(245, 158, 11, 0.4);
-        }
-        .nav-tab.active {
-            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
-            color: #090d16;
-            border-color: var(--stage-gold);
-            box-shadow: 0 6px 16px rgba(249, 115, 22, 0.25);
-        }
-
-        .panel { display: none; padding: 1.15rem 1.25rem 1.35rem 1.25rem; }
-        .panel.active { display: block; }
-
-        .stage-layout {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-        .stage-side-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 0.85rem;
-        }
-
-        .stage-card {
-            background: var(--stage-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 0.9rem;
-            padding: 1.05rem;
-        }
-        .track-meta-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.65rem;
-            margin-bottom: 0.75rem;
-        }
-        .track-title {
-            font-size: 1.15rem;
-            line-height: 1.25;
-            font-weight: 800;
-            color: #fff;
-        }
-        .yt-fallback-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-            background: rgba(255, 255, 255, 0.07);
-            color: var(--stage-gold);
-            text-decoration: none;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.4rem 0.7rem;
-            border-radius: 0.45rem;
-            border: 1px solid rgba(253, 224, 71, 0.32);
-            white-space: nowrap;
-            transition: background 0.15s ease;
-        }
-        .yt-fallback-link:hover, .yt-fallback-link.highlighted {
-            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
-            color: #090d16;
-            border-color: var(--stage-gold);
-        }
-
-        .video-wrapper {
-            position: relative;
-            padding-bottom: 56.25%;
-            height: 0;
-            overflow: hidden;
-            border-radius: 0.7rem;
-            background: #000;
-            border: 1px solid rgba(245, 158, 11, 0.32);
-            margin-bottom: 0.85rem;
-        }
-        .video-wrapper iframe,
-        .video-wrapper #yt-player-host {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
-
-        .embed-error-banner {
-            display: none;
-            background: rgba(15, 23, 42, 0.96);
-            border: 1px solid rgba(249, 115, 22, 0.65);
-            border-radius: 0.7rem;
-            padding: 0.9rem 1rem;
-            margin-bottom: 0.85rem;
-        }
-        .embed-error-banner.visible { display: block; }
-        .embed-error-title {
-            font-weight: 800;
-            font-size: 0.92rem;
-            color: var(--stage-gold);
-            margin-bottom: 0.3rem;
-        }
-        .embed-error-msg {
-            font-size: 0.83rem;
-            color: #cbd5e1;
-            margin-bottom: 0.7rem;
-            line-height: 1.4;
-        }
-        .recovery-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-            align-items: center;
-        }
-
-        .shoutout-box {
-            background: var(--stage-card-elevated);
-            border-left: 3.5px solid var(--sunset-amber);
-            padding: 0.75rem 0.9rem;
-            border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
-            font-size: 0.9rem;
-            line-height: 1.45;
-            color: #e2e8f0;
-        }
-
-        .crowd-box {
-            background: var(--stage-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 0.9rem;
-            padding: 0.95rem 1rem;
-        }
-        .crowd-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--sunset-amber);
-            font-weight: 800;
-            margin-bottom: 0.55rem;
-        }
-        .reaction-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.55rem;
-        }
-        .reaction-btn {
-            background: var(--stage-surface);
-            border: 1px solid var(--border-subtle);
-            color: #fff;
-            padding: 0.68rem 0.45rem;
-            border-radius: 0.65rem;
-            font-weight: 800;
-            font-size: 0.9rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
-        }
-        .reaction-btn:hover {
-            border-color: var(--sunset-amber);
-            background: var(--stage-card-elevated);
-        }
-        .reaction-btn:active { transform: scale(0.96); }
-
-        .floating-emoji {
-            position: fixed;
-            pointer-events: none;
-            z-index: 9999;
-            font-size: 1.9rem;
-            animation: floatStage 1.4s ease-out forwards;
-        }
-        @keyframes floatStage {
-            0% { transform: translateY(0) scale(0.7); opacity: 1; }
-            100% { transform: translateY(-130px) scale(1.3); opacity: 0; }
-        }
-
-        .trivia-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.65rem;
-        }
-        .trivia-q {
-            font-size: 1.06rem;
-            font-weight: 700;
-            margin-bottom: 0.95rem;
-            line-height: 1.42;
-        }
-        .trivia-options {
-            display: flex;
-            flex-direction: column;
-            gap: 0.55rem;
-        }
-        .trivia-opt-btn {
-            background: var(--stage-surface);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #fff;
-            padding: 0.75rem 0.95rem;
-            border-radius: 0.6rem;
-            text-align: left;
-            font-weight: 600;
-            font-size: 0.92rem;
-            cursor: pointer;
-            transition: border-color 0.15s ease, background 0.15s ease;
-        }
-        .trivia-opt-btn:hover:not(:disabled) { border-color: var(--sunset-amber); background: rgba(245, 158, 11, 0.12); }
-        .trivia-opt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-        .trivia-feedback {
-            margin-top: 0.9rem;
-            font-weight: 700;
-            font-size: 0.9rem;
-        }
-
-        .section-heading {
-            font-size: 0.82rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--sunset-amber);
-            font-weight: 800;
-            margin-bottom: 0.65rem;
-        }
-        .list-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-            max-height: 360px;
-            overflow-y: auto;
-            padding-right: 0.15rem;
-        }
-        .track-row {
-            background: var(--stage-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 0.7rem;
-            padding: 0.7rem 0.85rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            transition: border-color 0.15s ease, background 0.15s ease;
-        }
-        .track-row:hover {
-            border-color: rgba(245, 158, 11, 0.45);
-            background: var(--stage-card-elevated);
-        }
-        .track-row-left {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            min-width: 0;
-        }
-        .thumb-img {
-            width: 64px;
-            height: 42px;
-            border-radius: 0.4rem;
-            object-fit: cover;
-            background: #000;
-            flex-shrink: 0;
-        }
-        .theme-chip {
-            display: inline-block;
-            background: rgba(20, 184, 166, 0.14);
-            color: #5eead4;
-            border: 1px solid rgba(94, 234, 212, 0.25);
-            border-radius: 999px;
-            padding: 0.1rem 0.48rem;
-            font-size: 0.7rem;
-            font-weight: 700;
-            margin-right: 0.3rem;
-        }
-        .action-btn {
-            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
-            color: #090d16;
-            border: none;
-            padding: 0.5rem 0.8rem;
-            border-radius: 0.5rem;
-            font-weight: 800;
-            font-size: 0.8rem;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .pitch-form {
-            margin-top: 1rem;
-            background: var(--stage-card);
-            border: 1px solid var(--border);
-            border-radius: 0.8rem;
-            padding: 0.95rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-        }
-        .pitch-form input {
-            background: var(--bg-night);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #fff;
-            padding: 0.65rem 0.8rem;
-            border-radius: 0.5rem;
-            font-size: 0.9rem;
-        }
-
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.65rem;
-            margin-bottom: 1rem;
-        }
-        .kpi-box {
-            background: var(--stage-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 0.7rem;
-            padding: 0.8rem 0.9rem;
-        }
-        .kpi-val {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--stage-gold);
-        }
-        .kpi-lbl {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-top: 0.15rem;
-        }
-        .event-item {
-            background: var(--stage-card);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 0.55rem;
-            padding: 0.55rem 0.75rem;
-            font-size: 0.78rem;
-            display: flex;
-            justify-content: space-between;
-            gap: 0.5rem;
-        }
-
-        @media (min-width: 780px) {
-            body { padding: 1.35rem; }
-            .festival-shell { max-width: 940px; }
-            .nav-tabs { gap: 0.6rem; padding: 0.9rem 1.5rem 1.1rem 1.5rem; }
-            .nav-tab { padding: 0.68rem 0.5rem; font-size: 0.84rem; }
-            .panel { padding: 1.35rem 1.5rem 1.55rem 1.5rem; }
-
-            #panel-stage.active .stage-layout {
-                grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
-                align-items: start;
-                gap: 1.25rem;
-            }
-            .reaction-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 0.6rem;
-            }
-            .kpi-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
-    
-        /* Solo Testing Soundcheck Gate */
         .solo-gate-screen {
             display: none;
             max-width: 460px;
@@ -500,28 +62,458 @@
             text-align: center;
             letter-spacing: 0.12em;
         }
-        .festival-shell.gated-hidden {
+
+        .festival-shell {
             display: none;
+            max-width: 680px;
+            margin: 0 auto;
+            background: var(--stage-surface);
+            border-radius: 1.1rem;
+            border: 1.5px solid var(--border);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.68);
+            overflow: hidden;
+        }
+        .festival-shell.active { display: block; }
+
+        .wristband-bar {
+            background: linear-gradient(90deg, var(--festival-coral), var(--sunset-amber), var(--teal-pass));
+            color: #090d16;
+            padding: 0.58rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 800;
+            font-size: 0.78rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .player-pill {
+            background: rgba(9, 13, 22, 0.88);
+            color: var(--stage-gold);
+            border: 1px solid rgba(253, 224, 71, 0.3);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .sync-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #16a34a;
+            margin-right: 0.3rem;
+        }
+        .sync-dot.local { background: #eab308; }
+
+        .header-banner { padding: 1.1rem 1.1rem 0.5rem 1.1rem; text-align: center; }
+        .stage-badge {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--sunset-amber);
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.42rem;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #ffffff 0%, var(--stage-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.32rem;
+            padding: 0.75rem 0.9rem 0.9rem 0.9rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .nav-tab {
+            background: var(--stage-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 0.55rem 0.15rem;
+            border-radius: 0.6rem;
+            font-weight: 700;
+            font-size: 0.72rem;
+            cursor: pointer;
+            text-align: center;
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
+            color: #090d16;
+            border-color: var(--stage-gold);
+        }
+
+        .panel { display: none; padding: 1rem 1.05rem 1.25rem 1.05rem; }
+        .panel.active { display: block; }
+
+        .stage-layout { display: grid; grid-template-columns: 1fr; gap: 0.95rem; }
+        .stage-side-stack { display: flex; flex-direction: column; gap: 0.85rem; }
+        .stage-card { background: var(--stage-card); border: 1px solid var(--border-subtle); border-radius: 0.9rem; padding: 1rem; }
+        .track-meta-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.7rem; }
+        .track-title { font-size: 1.12rem; line-height: 1.25; font-weight: 800; color: #fff; }
+        .yt-fallback-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--stage-gold);
+            text-decoration: none;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.38rem 0.65rem;
+            border-radius: 0.45rem;
+            border: 1px solid rgba(253, 224, 71, 0.32);
+            white-space: nowrap;
+        }
+        .yt-fallback-link.highlighted {
+            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
+            color: #090d16;
+            border-color: var(--stage-gold);
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.7rem;
+            background: #000;
+            border: 1px solid rgba(245, 158, 11, 0.32);
+            margin-bottom: 0.8rem;
+        }
+        .video-wrapper iframe, .video-wrapper #yt-player-host {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .embed-error-banner {
+            display: none;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(249, 115, 22, 0.65);
+            border-radius: 0.7rem;
+            padding: 0.85rem 0.95rem;
+            margin-bottom: 0.8rem;
+        }
+        .embed-error-banner.visible { display: block; }
+        .embed-error-title { font-weight: 800; font-size: 0.9rem; color: var(--stage-gold); margin-bottom: 0.25rem; }
+        .embed-error-msg { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 0.65rem; line-height: 1.38; }
+        .recovery-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+        .shoutout-box {
+            background: var(--stage-card-elevated);
+            border-left: 3.5px solid var(--sunset-amber);
+            padding: 0.7rem 0.85rem;
+            border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
+            font-size: 0.88rem;
+            line-height: 1.42;
+            color: #e2e8f0;
+        }
+        .ai-dj-chip {
+            margin-top: 0.6rem;
+            background: rgba(20, 184, 166, 0.12);
+            border: 1px solid rgba(20, 184, 166, 0.35);
+            border-radius: 0.55rem;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.8rem;
+            color: #99f6e4;
+        }
+
+        .pulse-box { background: var(--stage-card); border: 1px solid var(--border); border-radius: 0.9rem; padding: 0.9rem; }
+        .quick-taunts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.65rem; }
+        .taunt-chip {
+            background: var(--stage-surface);
+            border: 1px solid var(--border-subtle);
+            color: #f8fafc;
+            padding: 0.35rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .banter-input-row { display: flex; gap: 0.45rem; margin-bottom: 0.65rem; }
+        .banter-input-row input {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-night);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            padding: 0.52rem 0.7rem;
+            border-radius: 0.5rem;
+            font-size: 0.84rem;
+        }
+        .banter-feed { display: flex; flex-direction: column; gap: 0.4rem; max-height: 135px; overflow-y: auto; }
+        .banter-msg {
+            background: rgba(9, 13, 22, 0.55);
+            border-radius: 0.45rem;
+            padding: 0.42rem 0.65rem;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .crowd-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sunset-amber); font-weight: 800; margin-bottom: 0.5rem; }
+        .reaction-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+        .reaction-btn {
+            background: var(--stage-surface);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 0.65rem 0.4rem;
+            border-radius: 0.65rem;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+
+        .roast-banner {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(249, 115, 22, 0.14));
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.85rem;
+            color: var(--stage-gold);
+            font-weight: 700;
+            margin-bottom: 0.85rem;
+        }
+        .leader-row {
+            background: var(--stage-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.75rem;
+            padding: 0.75rem 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem;
+        }
+        .leader-row.rank-1 { border-color: var(--stage-gold); background: var(--stage-card-elevated); }
+        .rank-badge { font-size: 1.15rem; font-weight: 900; width: 28px; text-align: center; flex-shrink: 0; }
+        .title-tag {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.16);
+            color: var(--stage-gold);
+            border-radius: 999px;
+            padding: 0.12rem 0.52rem;
+            font-size: 0.7rem;
+            font-weight: 800;
+            margin-top: 0.2rem;
+        }
+
+        .trivia-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem; }
+        .trivia-q { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.9rem; line-height: 1.42; }
+        .trivia-options { display: flex; flex-direction: column; gap: 0.55rem; }
+        .trivia-opt-btn {
+            background: var(--stage-surface);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            padding: 0.75rem 0.95rem;
+            border-radius: 0.6rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+        .trivia-opt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .trivia-feedback { margin-top: 0.85rem; font-weight: 700; font-size: 0.9rem; }
+
+        .section-heading { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sunset-amber); font-weight: 800; margin-bottom: 0.6rem; }
+        .list-stack { display: flex; flex-direction: column; gap: 0.55rem; max-height: 360px; overflow-y: auto; }
+        .track-row {
+            background: var(--stage-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.7rem;
+            padding: 0.68rem 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .track-row-left { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+        .thumb-img { width: 62px; height: 42px; border-radius: 0.4rem; object-fit: cover; background: #000; flex-shrink: 0; }
+        .theme-chip {
+            display: inline-block;
+            background: rgba(20, 184, 166, 0.14);
+            color: #5eead4;
+            border: 1px solid rgba(94, 234, 212, 0.25);
+            border-radius: 999px;
+            padding: 0.1rem 0.48rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
+            color: #090d16;
+            border: none;
+            padding: 0.48rem 0.78rem;
+            border-radius: 0.5rem;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .secondary-btn {
+            background: var(--stage-surface);
+            color: var(--stage-gold);
+            border: 1px solid rgba(253, 224, 71, 0.35);
+            padding: 0.46rem 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .pitch-form {
+            margin-top: 1rem;
+            background: var(--stage-card);
+            border: 1px solid var(--border);
+            border-radius: 0.8rem;
+            padding: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .pitch-form input, .modal-box input, .modal-box textarea, .modal-box select {
+            background: var(--bg-night);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            padding: 0.62rem 0.78rem;
+            border-radius: 0.5rem;
+            font-size: 0.88rem;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-bottom: 0.95rem; }
+        .kpi-box { background: var(--stage-card); border: 1px solid var(--border-subtle); border-radius: 0.7rem; padding: 0.78rem 0.85rem; }
+        .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--stage-gold); }
+        .kpi-lbl { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.15rem; }
+        .event-item {
+            background: var(--stage-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.55rem;
+            padding: 0.52rem 0.72rem;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .danger-zone {
+            margin-top: 1.15rem;
+            border: 1px dashed rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.08);
+            border-radius: 0.75rem;
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .danger-btn {
+            background: #991b1b;
+            color: #fef2f2;
+            border: 1px solid #ef4444;
+            padding: 0.55rem 0.85rem;
+            border-radius: 0.5rem;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            align-self: flex-start;
+        }
+        .danger-btn.armed { background: #ef4444; color: #090d16; }
+
+        .festival-footer {
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(9, 13, 22, 0.75);
+            padding: 0.85rem 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+        .footer-links { display: flex; gap: 0.55rem; }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 1000;
+            padding: 1rem;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: var(--stage-surface);
+            border: 1.5px solid var(--border);
+            border-radius: 1rem;
+            max-width: 460px;
+            width: 100%;
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+        .preset-crew { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; }
+
+        @media (min-width: 780px) {
+            body { padding: 1.35rem; }
+            .festival-shell { max-width: 960px; }
+            .nav-tab { padding: 0.66rem 0.4rem; font-size: 0.82rem; }
+            .panel { padding: 1.3rem 1.45rem 1.5rem 1.45rem; }
+            #panel-stage.active .stage-layout {
+                grid-template-columns: minmax(0, 1.42fr) minmax(270px, 1fr);
+                align-items: start;
+                gap: 1.2rem;
+            }
+            .kpi-grid { grid-template-columns: repeat(4, 1fr); }
         }
     </style>
 </head>
 <body>
-        <!-- SOLO SOUNDCHECK GATE (LOCKS ACCESS TO TESTER WHILE TRUE) -->
-    <div class="solo-gate-screen" id="solo-gate-screen">
+    <div class="solo-gate-screen active" id="solo-gate-screen">
         <div class="stage-badge" style="align-self:center;">🔒 SOUNDCHECK IN PROGRESS</div>
         <h2 style="margin:0; font-size:1.35rem; color:var(--stage-gold);">Backstage Closed to Guests</h2>
         <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
-            Uncle Dad is running solo tests on playback, sync, and scoring so Wave 1 starts fresh. Enter the tester PIN to enter.
+            Enter the solo tester PIN to unlock Uncle Dad's Music Festival for testing.
         </p>
         <input type="password" id="solo-pin-input" placeholder="Tester PIN" onkeydown="if(event.key==='Enter') unlockSoloGate()">
         <button class="action-btn" style="padding:0.7rem;" onclick="unlockSoloGate()">Enter Solo Soundcheck</button>
         <div id="solo-gate-error" style="font-size:0.8rem; color:#f87171; min-height:1.1em;"></div>
     </div>
 
-    <div class="festival-shell gated-hidden" id="festival-shell">
+    <div class="festival-shell" id="festival-shell">
         <div class="wristband-bar">
-            <span>🎟️ VIP PASS • <span id="vip-points">100</span> PTS</span>
-            <button class="reset-pill" onclick="resetFestivalState()">↺ Reset Demo</button>
+            <span><span class="sync-dot local" id="sync-dot"></span><span id="sync-label">LOCAL MODE</span> • <span id="vip-points">100</span> PTS</span>
+            <button class="player-pill" id="active-player-pill" onclick="openProfileModal()">👤 Set Wristband</button>
         </div>
 
         <div class="header-banner">
@@ -533,40 +525,33 @@
             <button class="nav-tab active" id="tab-stage" onclick="switchTab('stage')">🎸 Stage</button>
             <button class="nav-tab" id="tab-trivia" onclick="switchTab('trivia')">🎤 Trivia</button>
             <button class="nav-tab" id="tab-encore" onclick="switchTab('encore')">🔥 Vote</button>
+            <button class="nav-tab" id="tab-board" onclick="switchTab('board')">🏆 Board</button>
             <button class="nav-tab" id="tab-lineup" onclick="switchTab('lineup')">📅 Setlist</button>
             <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')">📊 Stats</button>
         </div>
 
-        <!-- MAIN STAGE -->
         <div id="panel-stage" class="panel active">
             <div class="stage-layout">
                 <div class="stage-card">
                     <div class="track-meta-top">
                         <div class="track-title" id="player-title">Loading Headliner...</div>
-                        <a class="yt-fallback-link" id="player-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
+                        <a class="yt-fallback-link" id="player-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ YouTube</a>
                     </div>
-
-                    <div class="video-wrapper">
-                        <div id="yt-player-host"></div>
-                    </div>
-
+                    <div class="video-wrapper"><div id="yt-player-host"></div></div>
                     <div class="embed-error-banner" id="embed-error-banner">
                         <div class="embed-error-title" id="embed-error-title">Stage Embed Blocked</div>
-                        <div class="embed-error-msg" id="embed-error-msg">All embedded sources for this track were blocked. Open it directly on YouTube or jump to the next setlist track.</div>
+                        <div class="embed-error-msg" id="embed-error-msg">No playable embedded video was found for this track.</div>
                         <div class="recovery-actions">
                             <a class="yt-fallback-link highlighted" id="banner-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
                             <button class="action-btn" onclick="playNextSetlistTrack()">⏭ Play Next Set</button>
                         </div>
                     </div>
+                    <div class="shoutout-box" id="player-shoutout"></div>
+                    <div class="ai-dj-chip" id="ai-dj-note">🤖 AI Stage Host: Warming up...</div>
                 </div>
 
                 <div class="stage-side-stack">
                     <div class="stage-card">
-                        <div class="crowd-label">Stage Notes</div>
-                        <div class="shoutout-box" id="player-shoutout"></div>
-                    </div>
-
-                    <div class="crowd-box">
                         <div class="crowd-label">Crowd Energy</div>
                         <div class="reaction-grid">
                             <button class="reaction-btn" onclick="triggerReaction('fire', '🔥')">🔥 <span id="rx-fire">0</span></button>
@@ -575,11 +560,25 @@
                             <button class="reaction-btn" onclick="triggerReaction('encore', '🙌')">🙌 <span id="rx-encore">0</span></button>
                         </div>
                     </div>
+
+                    <div class="pulse-box">
+                        <div class="crowd-label">⚡ 10-Second Stage Banter & Taunts</div>
+                        <div class="quick-taunts">
+                            <button class="taunt-chip" onclick="sendBanter('Turn this up! 🔊')">Turn this up! 🔊</button>
+                            <button class="taunt-chip" onclick="sendBanter('Bold choice, Dad 😬')">Bold choice, Dad 😬</button>
+                            <button class="taunt-chip" onclick="sendBanter('My trivia crown 👑')">My trivia crown 👑</button>
+                            <button class="taunt-chip" onclick="sendBanter('Skip it! 🍅')">Skip it! 🍅</button>
+                        </div>
+                        <div class="banter-input-row">
+                            <input type="text" id="banter-input" maxlength="90" placeholder="Drop a quick taunt or update...">
+                            <button class="action-btn" onclick="sendCustomBanter()">Send</button>
+                        </div>
+                        <div class="banter-feed" id="banter-feed"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- BACKSTAGE TRIVIA -->
         <div id="panel-trivia" class="panel">
             <div class="stage-card">
                 <div class="trivia-header">
@@ -592,54 +591,133 @@
             </div>
         </div>
 
-        <!-- ENCORE VOTING BOARD -->
         <div id="panel-encore" class="panel">
             <div class="section-heading">Encore Stage Vote (3 Votes = Headlines Main Stage!)</div>
             <div class="list-stack" id="encore-list"></div>
-
             <div class="pitch-form">
-                <div style="font-weight: 800; font-size: 0.88rem; color: var(--stage-gold);">🎤 Pitch a Track + Auto-Generate Trivia (+25 Pts)</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                    <span style="font-weight: 800; font-size: 0.88rem; color: var(--stage-gold);">🎤 Pitch a Track + AI Trivia (+25 Pts)</span>
+                    <button type="button" class="secondary-btn" onclick="openYouTubeSearch()">🔍 Search YouTube</button>
+                </div>
                 <input type="text" id="pitch-title" placeholder="Artist & Song Title (e.g. Fleetwood Mac - Dreams)">
                 <input type="text" id="pitch-url" placeholder="Paste YouTube Link or 11-character Video ID">
                 <button class="action-btn" style="padding: 0.65rem;" onclick="pitchTrack()">Submit to Encore Board</button>
             </div>
         </div>
 
-        <!-- 30-DAY SETLIST -->
+        <div id="panel-board" class="panel">
+            <div class="section-heading">🏆 Festival VIP Standings & Roast Report</div>
+            <div class="roast-banner" id="ai-roast-banner">🤖 AI Roastmaster: Ready to roast...</div>
+            <div class="list-stack" id="scoreboard-list"></div>
+        </div>
+
         <div id="panel-lineup" class="panel">
             <div class="section-heading">30-Day Festival Lineup (Tap Any Set to Play)</div>
             <div class="list-stack" id="setlist-container"></div>
         </div>
 
-        <!-- LOCAL ANALYTICS READOUT -->
         <div id="panel-stats" class="panel">
             <div class="section-heading">Festival Crowd & Playback Analytics</div>
             <div class="kpi-grid">
-                <div class="kpi-box">
-                    <div class="kpi-val" id="kpi-reactions">0</div>
-                    <div class="kpi-lbl">Crowd Reactions</div>
-                </div>
-                <div class="kpi-box">
-                    <div class="kpi-val" id="kpi-fallbacks">0</div>
-                    <div class="kpi-lbl">YouTube Fallback Clicks</div>
-                </div>
-                <div class="kpi-box">
-                    <div class="kpi-val" id="kpi-trivia">0 / 0</div>
-                    <div class="kpi-lbl">Trivia Solved / Locked</div>
-                </div>
-                <div class="kpi-box">
-                    <div class="kpi-val" id="kpi-promos">0</div>
-                    <div class="kpi-lbl">Encore Promotions</div>
-                </div>
+                <div class="kpi-box"><div class="kpi-val" id="kpi-reactions">0</div><div class="kpi-lbl">Crowd Reactions</div></div>
+                <div class="kpi-box"><div class="kpi-val" id="kpi-fallbacks">0</div><div class="kpi-lbl">YouTube Fallbacks</div></div>
+                <div class="kpi-box"><div class="kpi-val" id="kpi-trivia">0 / 0</div><div class="kpi-lbl">Trivia Solved / Locked</div></div>
+                <div class="kpi-box"><div class="kpi-val" id="kpi-promos">0</div><div class="kpi-lbl">Encore Promotions</div></div>
             </div>
-
             <div class="section-heading">Recent Event Log</div>
             <div class="list-stack" id="event-log-list"></div>
+            <div class="danger-zone">
+                <div style="font-weight:800; font-size:0.84rem; color:#fca5a5;">⚠️ Local Session Reset</div>
+                <div id="reset-warning-text" style="font-size:0.78rem; color:#cbd5e1;">Clears your local browser cache, trivia lockouts, and local event history.</div>
+                <button class="danger-btn" id="stats-reset-btn" onclick="handleStatsResetClick()">↺ Reset Local Session</button>
+            </div>
+        </div>
+
+        <footer class="festival-footer">
+            <span style="font-size:0.74rem; color:var(--text-muted);">Uncle Dad's Music Festival • Wave 1</span>
+            <div class="footer-links">
+                <button class="secondary-btn" onclick="openFeedbackModal()">💬 Leave Feedback</button>
+                <button class="secondary-btn" onclick="openAdminModal()">🛠️ Admin Console</button>
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal-backdrop" id="profile-modal">
+        <div class="modal-box">
+            <div style="font-weight:800; font-size:1.05rem; color:var(--stage-gold);">🎟️ Claim Your Festival Wristband</div>
+            <div class="preset-crew">
+                <button class="secondary-btn" onclick="selectPresetPlayer('Uncle Dad')">🎸 Uncle Dad</button>
+                <button class="secondary-btn" onclick="selectPresetPlayer('Wife / Co-Headliner')">👑 Wife / Co-Headliner</button>
+                <button class="secondary-btn" onclick="selectPresetPlayer('Daughter #1')">✨ Daughter #1</button>
+                <button class="secondary-btn" onclick="selectPresetPlayer('Daughter #2')">⚡ Daughter #2</button>
+                <button class="secondary-btn" onclick="selectPresetPlayer('VIP Friend #1')">🔥 VIP Friend #1</button>
+                <button class="secondary-btn" onclick="selectPresetPlayer('VIP Friend #2')">🤘 VIP Friend #2</button>
+            </div>
+            <input type="text" id="custom-player-name" maxlength="24" placeholder="Or type your custom nickname...">
+            <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+                <button class="secondary-btn" onclick="closeModal('profile-modal')">Cancel</button>
+                <button class="action-btn" onclick="saveCustomPlayer()">Save Wristband</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="feedback-modal">
+        <div class="modal-box">
+            <div style="font-weight:800; font-size:1.05rem; color:var(--stage-gold);">💬 Leave Festival Feedback</div>
+            <select id="fb-category">
+                <option value="Song / Video Issue">🎵 Song / Video Playback Issue</option>
+                <option value="Feature / AI Idea">🤖 Feature or AI R&D Idea</option>
+                <option value="Scoreboard Roast">🏆 Scoreboard / Roast Suggestion</option>
+            </select>
+            <textarea id="fb-message" rows="3" placeholder="Tell Uncle Dad what happened..."></textarea>
+            <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+                <button class="secondary-btn" onclick="closeModal('feedback-modal')">Close</button>
+                <button class="action-btn" onclick="submitFeedback()">Send Feedback</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="admin-modal">
+        <div class="modal-box">
+            <div style="font-weight:800; font-size:1.05rem; color:var(--stage-gold);">🛠️ Backstage Admin Console</div>
+            <div id="admin-lock-view" style="display:flex; flex-direction:column; gap:0.6rem;">
+                <input type="password" id="admin-pin-input" placeholder="Enter PIN (1979)">
+                <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+                    <button class="secondary-btn" onclick="closeModal('admin-modal')">Close</button>
+                    <button class="action-btn" onclick="unlockAdmin()">Unlock</button>
+                </div>
+            </div>
+            <div id="admin-controls-view" style="display:none; flex-direction:column; gap:0.75rem;">
+                <div class="crowd-label">Force Headliner Override</div>
+                <select id="admin-day-select"></select>
+                <button class="action-btn" onclick="adminPushHeadliner()">🚀 Push Selected Day to Live Stage</button>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="secondary-btn" onclick="adminResetEncore()">🧹 Reset Encore Queue</button>
+                    <button class="secondary-btn" onclick="adminResetScores()">🏅 Reset Weekly Scores</button>
+                </div>
+                <div class="crowd-label">Submitted Family Feedback</div>
+                <div class="list-stack" id="admin-feedback-list" style="max-height:150px;"></div>
+                <div style="display:flex; justify-content:flex-end;"><button class="secondary-btn" onclick="closeModal('admin-modal')">Done</button></div>
+            </div>
         </div>
     </div>
 
     <script>
+        const SOLO_LOCK_ENABLED = true;
+        const SOLO_PIN = "1979";
+        const SOLO_UNLOCK_KEY = "udd_solo_unlocked_v1";
         const VOTE_GOAL = 3;
+        const ADMIN_PIN = "1979";
+
+        const FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            databaseURL: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
 
         const FESTIVAL_SETLIST = [
             { day: 1, theme: "Motown Monday", title: "Stevie Wonder - Sir Duke", videoId: "s7D_ZOiI4vI", backups: ["6sIjSNWRcDI"], shoutout: "Opening the festival with Stevie Wonder's joyful brass tribute to Duke Ellington!", q: "Who is the primary jazz pioneer honored in 'Sir Duke'?", opts: ["Duke Ellington", "Miles Davis", "Louis Armstrong"], ans: 0 },
@@ -675,11 +753,22 @@
         ];
 
         const DEFAULT_ENCORE = [
-            { id: "enc_1", title: "Toto - Africa", videoId: "FTQbiNvZqaY", backups: ["L0MK7qz13bU"], votes: 2, pitchedBy: "Aunt Sarah", q: "In what year did Toto release 'Africa'?", opts: ["1982", "1985", "1979"], ans: 0 },
-            { id: "enc_2", title: "Creedence Clearwater Revival - Fortunate Son", videoId: "ec0XKhAHR5I", backups: ["ZW0p0k2n8A0"], votes: 1, pitchedBy: "Uncle Dad", q: "Which album featured 'Fortunate Son' in 1969?", opts: ["Willy and the Poor Boys", "Cosmo's Factory", "Green River"], ans: 0 }
+            { id: "enc_1", title: "Toto - Africa", videoId: "FTQbiNvZqaY", backups: ["L0MK7qz13bU"], votes: 2, voters: { uncle_dad: true, wife: true }, pitchedBy: "Wife / Co-Headliner", q: "In what year did Toto release 'Africa'?", opts: ["1982", "1985", "1979"], ans: 0 },
+            { id: "enc_2", title: "Creedence Clearwater Revival - Fortunate Son", videoId: "ec0XKhAHR5I", backups: ["ZW0p0k2n8A0"], votes: 1, voters: { uncle_dad: true }, pitchedBy: "Uncle Dad", q: "Which album featured 'Fortunate Son' in 1969?", opts: ["Willy and the Poor Boys", "Cosmo's Factory", "Green River"], ans: 0 }
         ];
 
+        const DEFAULT_CREW = {
+            uncle_dad: { name: "Uncle Dad", points: 125, triviaWins: 1, pitches: 1 },
+            wife: { name: "Wife / Co-Headliner", points: 120, triviaWins: 1, pitches: 1 },
+            daughter_1: { name: "Daughter #1", points: 100, triviaWins: 0, pitches: 0 },
+            daughter_2: { name: "Daughter #2", points: 100, triviaWins: 0, pitches: 0 },
+            friend_1: { name: "VIP Friend #1", points: 100, triviaWins: 0, pitches: 0 },
+            friend_2: { name: "VIP Friend #2", points: 100, triviaWins: 0, pitches: 0 }
+        };
+
         let state = {
+            playerId: "",
+            playerName: "",
             points: 100,
             activeTrack: null,
             activeKey: "day_0",
@@ -687,59 +776,132 @@
             reactions: {},
             triviaProgress: {},
             encoreList: [],
+            players: {},
+            banter: [],
+            feedbackList: [],
             metrics: { fallbackClicks: 0, promotions: 0 },
             events: []
         };
 
-        let ytPlayer = null;
-        let ytApiReady = false;
-        let pendingVideoId = null;
-        let candidateQueue = [];
-        let candidateIdx = 0;
+        let db = null, firebaseConnected = false, ytPlayer = null, ytApiReady = false, pendingVideoId = null;
+        let candidateQueue = [], candidateIdx = 0, resetArmed = false, resetArmTimer = null, appBooted = false;
 
+        function slugifyPlayer(name) {
+            return String(name || 'guest').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'guest';
+        }
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+        }
+        function extractYouTubeId(input) {
+            if (!input) return '';
+            const clean = input.trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
+            const match = clean.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : '';
+        }
         function generateSetExtras(title, pitchedBy, votes = 1) {
             return {
-                shoutout: `Encore spotlight for "${title}"—pitched by ${pitchedBy} and lighting up the festival grounds (${votes} ${votes === 1 ? 'vote' : 'votes'}).`,
+                shoutout: `Encore spotlight for "${title}"—pitched by ${pitchedBy} (${votes} ${votes === 1 ? 'vote' : 'votes'}).`,
                 q: `What makes "${title}" stand out on the Uncle Dad festival stage?`,
                 opts: ["Instant crowd sing-along energy", "A slow solo interlude", "A hidden 10-minute ambient intro"],
                 ans: 0
             };
         }
-
         function logEvent(type, meta = {}) {
             const t = state.activeTrack || {};
-            state.events.unshift({
+            const entry = {
                 type,
+                actor: state.playerName || 'Guest',
                 trackKey: state.activeKey,
                 trackTitle: meta.trackTitle || t.title || 'Unknown Track',
                 meta,
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-            });
+            };
+            state.events.unshift(entry);
             if (state.events.length > 60) state.events.length = 60;
+            if (db && firebaseConnected) db.ref('festival/analytics').push({ ...entry, ts: Date.now() });
         }
-
         function buildCandidateQueue(track) {
             const list = [];
-            const pushUnique = (id) => {
-                const clean = extractYouTubeId(id);
-                if (clean && !list.includes(clean)) list.push(clean);
-            };
+            const pushUnique = (id) => { const clean = extractYouTubeId(id); if (clean && !list.includes(clean)) list.push(clean); };
             pushUnique(track && track.videoId);
-            if (track && Array.isArray(track.backups)) {
-                track.backups.forEach(pushUnique);
-            }
+            if (track && Array.isArray(track.backups)) track.backups.forEach(pushUnique);
             return list;
+        }
+
+        function initFirebase() {
+            if (!FIREBASE_CONFIG.databaseURL || !window.firebase) return;
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                db = firebase.database();
+                db.ref('.info/connected').on('value', (snap) => {
+                    firebaseConnected = !!snap.val();
+                    document.getElementById('sync-dot').className = firebaseConnected ? 'sync-dot' : 'sync-dot local';
+                    document.getElementById('sync-label').textContent = firebaseConnected ? 'LIVE FAMILY SYNC' : 'LOCAL MODE';
+                });
+                db.ref('festival/headliner').on('value', (snap) => {
+                    const val = snap.val();
+                    if (val && val.title && val.key !== state.activeKey) {
+                        state.activeKey = val.key; state.activeTrack = val; saveState(); renderAll();
+                    }
+                });
+                db.ref('festival/players').on('value', (snap) => {
+                    const val = snap.val();
+                    if (val) {
+                        state.players = val;
+                        if (state.playerId && val[state.playerId]) state.points = val[state.playerId].points || state.points;
+                        saveState(); renderScoreboard(); document.getElementById('vip-points').textContent = state.points;
+                    }
+                });
+                db.ref('festival/reactions').on('value', (snap) => {
+                    const val = snap.val();
+                    if (val) { state.reactions = val; saveState(); renderStage(); renderStats(); }
+                });
+                db.ref('festival/encoreQueue').on('value', (snap) => {
+                    const val = snap.val();
+                    state.encoreList = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
+                    saveState(); renderEncoreBoard();
+                });
+                db.ref('festival/banter').limitToLast(20).on('value', (snap) => {
+                    const val = snap.val();
+                    state.banter = val ? Object.values(val).reverse() : [];
+                    saveState(); renderBanterFeed();
+                });
+                db.ref('festival/feedback').limitToLast(25).on('value', (snap) => {
+                    const val = snap.val();
+                    state.feedbackList = val ? Object.values(val).reverse() : [];
+                    saveState(); renderAdminFeedback();
+                });
+            } catch (e) { console.warn('Local mode active:', e); }
+        }
+
+        function syncPlayerToFirebase(deltaPts = 0, extra = {}) {
+            if (!state.playerId) return;
+            const current = state.players[state.playerId] || { name: state.playerName, points: state.points, triviaWins: 0, pitches: 0 };
+            const updated = {
+                ...current,
+                name: state.playerName,
+                points: (current.points || 100) + deltaPts,
+                triviaWins: (current.triviaWins || 0) + (extra.triviaWin ? 1 : 0),
+                pitches: (current.pitches || 0) + (extra.pitch ? 1 : 0),
+                lastActive: Date.now()
+            };
+            state.points = updated.points;
+            state.players[state.playerId] = updated;
+            if (db && firebaseConnected) db.ref(`festival/players/${state.playerId}`).set(updated);
         }
 
         function loadState() {
             const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
-            const saved = localStorage.getItem('udd_festival_v1');
+            const saved = localStorage.getItem('udd_festival_wave1');
             if (saved) {
                 const parsed = JSON.parse(saved);
                 state = {
-                    ...state,
-                    ...parsed,
+                    ...state, ...parsed,
                     setlistIndex: typeof parsed.setlistIndex === 'number' ? parsed.setlistIndex : todayIdx,
+                    players: parsed.players && Object.keys(parsed.players).length ? parsed.players : JSON.parse(JSON.stringify(DEFAULT_CREW)),
+                    banter: Array.isArray(parsed.banter) ? parsed.banter : [],
+                    feedbackList: Array.isArray(parsed.feedbackList) ? parsed.feedbackList : [],
                     metrics: { fallbackClicks: 0, promotions: 0, ...(parsed.metrics || {}) },
                     events: Array.isArray(parsed.events) ? parsed.events : []
                 };
@@ -748,6 +910,7 @@
                 state.activeKey = 'day_' + todayIdx;
                 state.setlistIndex = todayIdx;
                 state.activeTrack = {
+                    key: 'day_' + todayIdx,
                     badge: `MAIN STAGE • DAY ${todayItem.day} (${todayItem.theme})`,
                     title: todayItem.title,
                     videoId: todayItem.videoId,
@@ -758,96 +921,65 @@
                     ans: todayItem.ans
                 };
                 state.encoreList = JSON.parse(JSON.stringify(DEFAULT_ENCORE));
+                state.players = JSON.parse(JSON.stringify(DEFAULT_CREW));
+                state.banter = [{ author: "Uncle Dad", text: "Soundcheck live! Grab your wristband 🎸", time: "Now" }];
                 logEvent('stage_loaded', { source: 'daily_schedule' });
                 saveState();
             }
         }
+        function saveState() { localStorage.setItem('udd_festival_wave1', JSON.stringify(state)); }
 
-        function saveState() {
-            localStorage.setItem('udd_festival_v1', JSON.stringify(state));
-        }
-
-        function resetFestivalState() {
-            localStorage.removeItem('udd_festival_v1');
-            const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
-            state = {
-                points: 100,
-                activeTrack: null,
-                activeKey: "day_" + todayIdx,
-                setlistIndex: todayIdx,
-                reactions: {},
-                triviaProgress: {},
-                encoreList: [],
-                metrics: { fallbackClicks: 0, promotions: 0 },
-                events: []
-            };
-            
-        // Flip SOLO_LOCK_ENABLED to false when opening the app to your Wave 1 family & friends
-        const SOLO_LOCK_ENABLED = true;
-        const SOLO_PIN = "1979";
-        const SOLO_UNLOCK_KEY = "udd_solo_unlocked_v1";
-        let appBooted = false;
-
-        function isSoloUnlocked() {
-            if (!SOLO_LOCK_ENABLED) return true;
-            return sessionStorage.getItem(SOLO_UNLOCK_KEY) === "1";
-        }
-
-        function unlockSoloGate() {
-            const pin = document.getElementById("solo-pin-input").value.trim();
-            const errEl = document.getElementById("solo-gate-error");
-            if (pin !== SOLO_PIN) {
-                errEl.textContent = "Incorrect tester PIN.";
+        function handleStatsResetClick() {
+            const btn = document.getElementById('stats-reset-btn');
+            const warn = document.getElementById('reset-warning-text');
+            if (!resetArmed) {
+                resetArmed = true;
+                btn.classList.add('armed');
+                btn.textContent = '⚠️ Confirm Wipe (Click Again)';
+                warn.textContent = 'WARNING: Clicking again within 5 seconds will erase your local wristband, trivia lockouts, and local stats!';
+                clearTimeout(resetArmTimer);
+                resetArmTimer = setTimeout(() => {
+                    resetArmed = false;
+                    btn.classList.remove('armed');
+                    btn.textContent = '↺ Reset Local Session';
+                    warn.textContent = 'Clears your local browser cache, trivia lockouts, and local event history.';
+                }, 5000);
                 return;
             }
-            errEl.textContent = "";
-            sessionStorage.setItem(SOLO_UNLOCK_KEY, "1");
-            applySoloGate();
+            clearTimeout(resetArmTimer);
+            resetArmed = false;
+            localStorage.removeItem('udd_festival_wave1');
+            const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
+            state = {
+                playerId: "", playerName: "", points: 100, activeTrack: null, activeKey: "day_" + todayIdx,
+                setlistIndex: todayIdx, reactions: {}, triviaProgress: {}, encoreList: [], players: {},
+                banter: [], feedbackList: [], metrics: { fallbackClicks: 0, promotions: 0 }, events: []
+            };
+            loadState(); renderAll(); switchTab('stage');
         }
 
-        function bootFestivalApp() {
-            if (appBooted) return;
-            appBooted = true;
-            loadState();
-            if (typeof initFirebase === "function") initFirebase();
-            renderAll();
-            if (typeof loadYouTubeApi === "function") loadYouTubeApi();
+        function openProfileModal() { document.getElementById('custom-player-name').value = state.playerName || ''; document.getElementById('profile-modal').classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function selectPresetPlayer(name) {
+            state.playerName = name; state.playerId = slugifyPlayer(name);
+            if (state.players[state.playerId]) state.points = state.players[state.playerId].points;
+            else syncPlayerToFirebase(0);
+            saveState(); renderAll(); closeModal('profile-modal');
         }
-
-        function applySoloGate() {
-            const gateEl = document.getElementById("solo-gate-screen");
-            const shellEl = document.getElementById("festival-shell");
-            if (isSoloUnlocked()) {
-                gateEl.classList.remove("active");
-                shellEl.classList.remove("gated-hidden");
-                bootFestivalApp();
-            } else {
-                gateEl.classList.add("active");
-                shellEl.classList.add("gated-hidden");
-            }
+        function saveCustomPlayer() {
+            const raw = document.getElementById('custom-player-name').value.trim();
+            if (!raw) return alert('Enter a festival nickname first.');
+            selectPresetPlayer(raw);
         }
-
-        applySoloGate();
-            switchTab('stage');
-        }
-
-        function extractYouTubeId(input) {
-            if (!input) return '';
-            const clean = input.trim();
-            if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
-            const match = clean.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([a-zA-Z0-9_-]{11})/);
-            return match ? match[1] : '';
-        }
+        function ensureWristband() { if (!state.playerId) { openProfileModal(); return false; } return true; }
 
         function clearEmbedError() {
             document.getElementById('embed-error-banner').classList.remove('visible');
             document.getElementById('player-yt-link').classList.remove('highlighted');
         }
-
         function handlePlayerError(event) {
             const code = event && typeof event.data === 'number' ? event.data : 0;
             const failedId = candidateQueue[candidateIdx] || (state.activeTrack && state.activeTrack.videoId) || '';
-
             if (Array.isArray(candidateQueue) && candidateIdx + 1 < candidateQueue.length) {
                 candidateIdx += 1;
                 const nextId = candidateQueue[candidateIdx];
@@ -855,90 +987,43 @@
                 document.getElementById('player-yt-link').href = nextUrl;
                 document.getElementById('banner-yt-link').href = nextUrl;
                 logEvent('backup_failover', { errorCode: code, fromId: failedId, toId: nextId });
-                saveState();
-                renderStats();
-                ensurePlayer(nextId);
-                return;
+                saveState(); renderStats(); ensurePlayer(nextId); return;
             }
-
-            candidateQueue = [];
-            candidateIdx = 0;
-
-            const reasons = {
-                2: "Invalid video ID format.",
-                5: "HTML5 player error on this video.",
-                100: "This video was removed or set to private.",
-                101: "The uploader disabled playback in embedded players.",
-                150: "The uploader disabled playback in embedded players."
-            };
+            candidateQueue = []; candidateIdx = 0;
             const trackTitle = (state.activeTrack && state.activeTrack.title) || 'music';
             const searchFallbackUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(trackTitle)}`;
             document.getElementById('player-yt-link').href = searchFallbackUrl;
             document.getElementById('banner-yt-link').href = searchFallbackUrl;
             document.getElementById('embed-error-title').textContent = `Stage Embed Blocked (Error ${code || 'Playback'})`;
-            document.getElementById('embed-error-msg').textContent =
-                `${reasons[code] || 'No playable embedded video was found for this track.'} Search YouTube for this song or skip to the next setlist track.`;
+            document.getElementById('embed-error-msg').textContent = `No playable embedded video was found for this track. Search YouTube or skip to the next setlist track.`;
             document.getElementById('embed-error-banner').classList.add('visible');
             document.getElementById('player-yt-link').classList.add('highlighted');
             logEvent('player_error', { errorCode: code, videoId: failedId, stopped: true });
-            saveState();
-            renderStats();
+            saveState(); renderStats();
         }
-
         function loadYouTubeApi() {
-            if (window.YT && window.YT.Player) {
-                ytApiReady = true;
-                ensurePlayer(pendingVideoId);
-                return;
-            }
-            const tag = document.createElement('script');
-            tag.src = 'https://www.youtube.com/iframe_api';
-            document.head.appendChild(tag);
+            if (window.YT && window.YT.Player) { ytApiReady = true; ensurePlayer(pendingVideoId); return; }
+            const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
         }
-
-        window.onYouTubeIframeAPIReady = function() {
-            ytApiReady = true;
-            ensurePlayer(pendingVideoId);
-        };
-
+        window.onYouTubeIframeAPIReady = function() { ytApiReady = true; ensurePlayer(pendingVideoId); };
         function ensurePlayer(videoId) {
             const cleanId = extractYouTubeId(videoId);
             if (!cleanId) return;
             pendingVideoId = cleanId;
             if (!ytApiReady || !window.YT || !window.YT.Player) return;
-
             if (!ytPlayer) {
-                ytPlayer = new window.YT.Player('yt-player-host', {
-                    videoId: cleanId,
-                    playerVars: { rel: 0, playsinline: 1 },
-                    events: {
-                        onError: handlePlayerError
-                    }
-                });
+                ytPlayer = new window.YT.Player('yt-player-host', { videoId: cleanId, playerVars: { rel: 0, playsinline: 1 }, events: { onError: handlePlayerError } });
             } else if (typeof ytPlayer.cueVideoById === 'function') {
                 ytPlayer.cueVideoById(cleanId);
             }
         }
-
         function playNextSetlistTrack() {
             const nextIdx = ((typeof state.setlistIndex === 'number' ? state.setlistIndex : 0) + 1) % FESTIVAL_SETLIST.length;
             const item = FESTIVAL_SETLIST[nextIdx];
-            state.setlistIndex = nextIdx;
-            state.activeKey = 'day_' + nextIdx;
-            state.activeTrack = {
-                badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`,
-                title: item.title,
-                videoId: item.videoId,
-                backups: item.backups || [],
-                shoutout: item.shoutout,
-                q: item.q,
-                opts: item.opts,
-                ans: item.ans
-            };
+            state.setlistIndex = nextIdx; state.activeKey = 'day_' + nextIdx;
+            state.activeTrack = { key: 'day_' + nextIdx, badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`, title: item.title, videoId: item.videoId, backups: item.backups || [], shoutout: item.shoutout, q: item.q, opts: item.opts, ans: item.ans };
             logEvent('next_set_skipped', { day: item.day, trackTitle: item.title });
-            saveState();
-            renderAll();
-            switchTab('stage');
+            saveState(); renderAll(); switchTab('stage');
         }
 
         function switchTab(tabName) {
@@ -947,15 +1032,13 @@
             document.getElementById('panel-' + tabName).classList.add('active');
             document.getElementById('tab-' + tabName).classList.add('active');
             if (tabName === 'stats') renderStats();
+            if (tabName === 'board') renderScoreboard();
         }
 
         function renderAll() {
             document.getElementById('vip-points').textContent = state.points;
-            renderStage();
-            renderTrivia();
-            renderEncoreBoard();
-            renderSetlistArchive();
-            renderStats();
+            document.getElementById('active-player-pill').textContent = state.playerName ? `🎟️ ${state.playerName}` : '👤 Claim Wristband';
+            renderStage(); renderTrivia(); renderEncoreBoard(); renderScoreboard(); renderSetlistArchive(); renderBanterFeed(); renderStats();
         }
 
         function renderStage() {
@@ -964,103 +1047,107 @@
             candidateQueue = buildCandidateQueue(t);
             candidateIdx = 0;
             const primaryId = candidateQueue[0] || '';
-            const watchUrl = primaryId
-                ? `https://www.youtube.com/watch?v=${primaryId}`
-                : `https://www.youtube.com/results?search_query=${encodeURIComponent(t.title || 'music')}`;
-
+            const watchUrl = primaryId ? `https://www.youtube.com/watch?v=${primaryId}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(t.title || 'music')}`;
             document.getElementById('stage-status-badge').textContent = t.badge || 'MAIN STAGE • FEATURED SET';
             document.getElementById('player-title').textContent = t.title;
             document.getElementById('player-shoutout').textContent = t.shoutout;
             document.getElementById('player-yt-link').href = watchUrl;
             document.getElementById('banner-yt-link').href = watchUrl;
-
             ensurePlayer(primaryId);
-
             const rx = state.reactions[state.activeKey] || { fire: 0, horn: 0, dance: 0, encore: 0 };
             document.getElementById('rx-fire').textContent = rx.fire || 0;
             document.getElementById('rx-horn').textContent = rx.horn || 0;
             document.getElementById('rx-dance').textContent = rx.dance || 0;
             document.getElementById('rx-encore').textContent = rx.encore || 0;
+            const totalRx = (rx.fire || 0) + (rx.horn || 0) + (rx.dance || 0) + (rx.encore || 0);
+            document.getElementById('ai-dj-note').textContent = `🤖 AI Stage Host: "${t.title}" has ${totalRx} crowd reactions so far.`;
         }
 
         function recordFallbackClick() {
             state.metrics.fallbackClicks += 1;
             logEvent('fallback_clicked', { videoId: candidateQueue[candidateIdx] || state.activeTrack.videoId });
-            saveState();
-            renderStats();
+            saveState(); renderStats();
+        }
+        function triggerReaction(type) {
+            if (!state.reactions[state.activeKey]) state.reactions[state.activeKey] = { fire: 0, horn: 0, dance: 0, encore: 0 };
+            state.reactions[state.activeKey][type] = (state.reactions[state.activeKey][type] || 0) + 1;
+            if (db && firebaseConnected) db.ref(`festival/reactions/${state.activeKey}/${type}`).transaction(curr => (curr || 0) + 1);
+            logEvent('reaction_sent', { reaction: type });
+            saveState(); renderStage(); renderStats();
         }
 
-        function triggerReaction(type, emoji) {
-            if (!state.reactions[state.activeKey]) {
-                state.reactions[state.activeKey] = { fire: 0, horn: 0, dance: 0, encore: 0 };
-            }
-            state.reactions[state.activeKey][type] += 1;
-            logEvent('reaction_sent', { reaction: type });
-            saveState();
-            renderStage();
-            renderStats();
+        function sendBanter(text) {
+            if (!ensureWristband()) return;
+            const clean = String(text || '').trim().slice(0, 90);
+            if (!clean) return;
+            const msg = { author: state.playerName, text: clean, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), ts: Date.now() };
+            state.banter.unshift(msg);
+            if (state.banter.length > 25) state.banter.length = 25;
+            if (db && firebaseConnected) db.ref('festival/banter').push(msg);
+            logEvent('banter_posted', { text: clean });
+            saveState(); renderBanterFeed();
+        }
+        function sendCustomBanter() {
+            const input = document.getElementById('banter-input');
+            const val = input.value.trim();
+            if (!val) return;
+            sendBanter(val); input.value = '';
+        }
+        function renderBanterFeed() {
+            const feed = document.getElementById('banter-feed');
+            if (!feed) return;
+            feed.innerHTML = (state.banter || []).slice(0, 12).map(m =>
+                `<div class="banter-msg"><span><strong style="color:var(--stage-gold);">${escapeHtml(m.author)}:</strong> ${escapeHtml(m.text)}</span><span style="color:var(--text-muted); font-size:0.72rem;">${escapeHtml(m.time || '')}</span></div>`
+            ).join('');
+        }
 
-            const floater = document.createElement('div');
-            floater.className = 'floating-emoji';
-            floater.textContent = emoji;
-            floater.style.left = (window.innerWidth / 2 + (Math.random() * 140 - 70)) + 'px';
-            floater.style.bottom = '110px';
-            document.body.appendChild(floater);
-            setTimeout(() => floater.remove(), 1400);
+        function getHumorousRankTitle(rankIndex) {
+            return ["👑 Headliner Royalty", "🎟️ VIP Backstage Pass", "🎸 Soundcheck Regular", "🪑 Lawn Seat Legend", "🥨 Merch Booth Wanderer", "🚧 Porta-Potty Security"][Math.min(rankIndex, 5)];
+        }
+        function renderScoreboard() {
+            const list = document.getElementById('scoreboard-list');
+            const roast = document.getElementById('ai-roast-banner');
+            if (!list) return;
+            const ranked = Object.entries(state.players || {}).map(([id, p]) => ({ id, ...p })).sort((a, b) => (b.points || 0) - (a.points || 0));
+            if (ranked.length >= 2) {
+                roast.textContent = `🤖 AI Roastmaster: ${ranked[0].name} leads with ${ranked[0].points || 0} pts while ${ranked[ranked.length - 1].name} holds ${getHumorousRankTitle(ranked.length - 1)}.`;
+            }
+            list.innerHTML = ranked.map((p, idx) => `
+                <div class="leader-row ${idx === 0 ? 'rank-1' : ''}">
+                    <div style="display:flex; align-items:center; gap:0.65rem; min-width:0;">
+                        <div class="rank-badge">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '#' + (idx + 1)}</div>
+                        <div style="min-width:0;">
+                            <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(p.name)} ${p.id === state.playerId ? '(You)' : ''}</div>
+                            <div class="title-tag">${getHumorousRankTitle(idx)}</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;"><div style="font-weight:900; font-size:1.05rem; color:var(--stage-gold);">${p.points || 0} PTS</div></div>
+                </div>
+            `).join('');
         }
 
         function renderTrivia() {
             const t = state.activeTrack;
-            if (!state.triviaProgress[state.activeKey]) {
-                state.triviaProgress[state.activeKey] = { tries: 2, solved: false };
-            }
+            if (!state.triviaProgress[state.activeKey]) state.triviaProgress[state.activeKey] = { tries: 2, solved: false };
             const prog = state.triviaProgress[state.activeKey];
-
             document.getElementById('trivia-question').textContent = t.q;
             document.getElementById('trivia-tries-label').textContent = `Tries: ${prog.tries} / 2`;
-
             const optsBox = document.getElementById('trivia-options');
             const feedback = document.getElementById('trivia-feedback');
             optsBox.innerHTML = '';
-
-            if (prog.solved) {
-                feedback.style.color = '#4ade80';
-                feedback.textContent = '🎉 Backstage Pass Unlocked! +100 VIP Points earned for this set.';
-            } else if (prog.tries <= 0) {
-                feedback.style.color = '#f87171';
-                feedback.textContent = '🔒 Out of tries for this set! Switch sets or promote an encore track.';
-            } else {
-                feedback.textContent = '';
-            }
-
+            feedback.textContent = prog.solved ? '🎉 Backstage Pass Unlocked! +100 VIP Points earned.' : (prog.tries <= 0 ? '🔒 Out of tries for this set!' : '');
+            feedback.style.color = prog.solved ? '#4ade80' : '#f87171';
             t.opts.forEach((optText, idx) => {
                 const btn = document.createElement('button');
                 btn.className = 'trivia-opt-btn';
                 btn.textContent = optText;
                 btn.disabled = prog.solved || prog.tries <= 0;
                 btn.onclick = () => {
-                    if (prog.solved || prog.tries <= 0) return;
-
+                    if (!ensureWristband() || prog.solved || prog.tries <= 0) return;
                     if (idx === t.ans) {
-                        prog.solved = true;
-                        state.points += 100;
-                        logEvent('trivia_solved', { triesLeft: prog.tries });
-                        saveState();
-                        renderAll();
+                        prog.solved = true; syncPlayerToFirebase(100, { triviaWin: true }); logEvent('trivia_solved'); saveState(); renderAll();
                     } else {
-                        prog.tries -= 1;
-                        logEvent('trivia_miss', { triesLeft: prog.tries });
-                        saveState();
-                        renderTrivia();
-                        if (prog.tries > 0) {
-                            const fb = document.getElementById('trivia-feedback');
-                            fb.style.color = '#fbbf24';
-                            fb.textContent = `❌ Not quite! ${prog.tries} try remaining.`;
-                        } else {
-                            logEvent('trivia_locked', {});
-                            saveState();
-                        }
-                        renderStats();
+                        prog.tries -= 1; logEvent('trivia_miss', { triesLeft: prog.tries }); saveState(); renderTrivia(); renderStats();
                     }
                 };
                 optsBox.appendChild(btn);
@@ -1069,198 +1156,153 @@
 
         function renderEncoreBoard() {
             const list = document.getElementById('encore-list');
-            list.innerHTML = '';
-
-            if (state.encoreList.length === 0) {
-                list.innerHTML = '<div style="color:var(--text-muted); font-size:0.88rem; padding:0.5rem;">No tracks waiting in the Encore queue. Pitch one below!</div>';
-                return;
-            }
-
-            state.encoreList.forEach((item, index) => {
+            list.innerHTML = state.encoreList.length ? state.encoreList.map((item, index) => {
                 const cleanId = extractYouTubeId(item.videoId) || 'dQw4w9WgXcQ';
-                const row = document.createElement('div');
-                row.className = 'track-row';
-                row.innerHTML = `
-                    <div class="track-row-left">
-                        <img class="thumb-img" src="https://img.youtube.com/vi/${cleanId}/mqdefault.jpg" alt="Cover">
-                        <div style="min-width:0;">
-                            <div style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
-                            <div style="color:var(--text-muted); font-size:0.76rem;">Pitched by ${escapeHtml(item.pitchedBy)} • 🔥 ${item.votes} / ${VOTE_GOAL} Votes</div>
-                        </div>
-                    </div>
-                    <button class="action-btn" onclick="voteEncore(${index})">👍 Vote</button>
-                `;
-                list.appendChild(row);
-            });
+                const alreadyVoted = item.voters && state.playerId && item.voters[state.playerId];
+                return `<div class="track-row"><div class="track-row-left"><img class="thumb-img" src="https://img.youtube.com/vi/${cleanId}/mqdefault.jpg" alt="Cover"><div style="min-width:0;"><div style="font-weight:700; font-size:0.9rem;">${escapeHtml(item.title)}</div><div style="color:var(--text-muted); font-size:0.75rem;">By ${escapeHtml(item.pitchedBy)} • 🔥 ${item.votes} / ${VOTE_GOAL} Votes</div></div></div><button class="action-btn" ${alreadyVoted ? 'disabled style="opacity:0.55;"' : ''} onclick="voteEncore(${index})">${alreadyVoted ? '✓ Voted' : '👍 Vote'}</button></div>`;
+            }).join('') : '<div style="color:var(--text-muted); font-size:0.88rem;">No tracks in queue. Pitch one below!</div>';
         }
-
         function voteEncore(index) {
+            if (!ensureWristband()) return;
             const item = state.encoreList[index];
-            item.votes += 1;
+            if (!item) return;
+            item.voters = item.voters || {};
+            if (item.voters[state.playerId]) return;
+            item.voters[state.playerId] = true; item.votes = (item.votes || 0) + 1;
             logEvent('encore_vote', { trackTitle: item.title, votes: item.votes });
-
             if (item.votes >= VOTE_GOAL) {
                 const generated = generateSetExtras(item.title, item.pitchedBy, item.votes);
-                state.activeKey = 'encore_' + Date.now();
-                state.activeTrack = {
-                    badge: 'ENCORE HEADLINER • CROWD WINNER',
-                    title: item.title,
-                    videoId: item.videoId,
-                    backups: item.backups || [],
-                    shoutout: item.shoutout || generated.shoutout,
-                    q: item.q || generated.q,
-                    opts: item.opts || generated.opts,
-                    ans: typeof item.ans === 'number' ? item.ans : generated.ans
-                };
-                state.encoreList.splice(index, 1);
-                state.points += 50;
-                state.metrics.promotions += 1;
+                const pushed = { key: 'encore_' + Date.now(), badge: 'ENCORE HEADLINER • CROWD WINNER', title: item.title, videoId: item.videoId, backups: item.backups || [], shoutout: item.shoutout || generated.shoutout, q: item.q || generated.q, opts: item.opts || generated.opts, ans: typeof item.ans === 'number' ? item.ans : generated.ans };
+                state.activeKey = pushed.key; state.activeTrack = pushed; state.encoreList.splice(index, 1); state.metrics.promotions += 1;
+                syncPlayerToFirebase(50);
+                if (db && firebaseConnected) { db.ref('festival/headliner').set(pushed); db.ref(`festival/encoreQueue/${item.id}`).remove(); }
                 logEvent('encore_promoted', { trackTitle: item.title, votes: item.votes });
-                saveState();
-                renderAll();
-                switchTab('stage');
+                saveState(); renderAll(); switchTab('stage');
             } else {
-                saveState();
-                renderEncoreBoard();
-                renderStats();
+                if (db && firebaseConnected) db.ref(`festival/encoreQueue/${item.id}`).update({ votes: item.votes, voters: item.voters });
+                saveState(); renderEncoreBoard(); renderStats();
             }
         }
-
+        function openYouTubeSearch() {
+            const q = document.getElementById('pitch-title').value.trim() || 'classic rock live';
+            window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, '_blank', 'noopener');
+        }
         function pitchTrack() {
+            if (!ensureWristband()) return;
             const title = document.getElementById('pitch-title').value.trim();
-            const rawUrl = document.getElementById('pitch-url').value.trim();
-            const videoId = extractYouTubeId(rawUrl);
-
-            if (!title) return alert('Enter the artist and song title.');
-            if (!videoId) return alert('Paste a valid YouTube link or 11-character video ID.');
-
-            const extras = generateSetExtras(title, 'You', 1);
-
-            state.encoreList.push({
-                id: 'enc_' + Date.now(),
-                title,
-                videoId,
-                backups: [],
-                votes: 1,
-                pitchedBy: 'You',
-                shoutout: extras.shoutout,
-                q: extras.q,
-                opts: extras.opts,
-                ans: extras.ans
-            });
-
-            state.points += 25;
+            const videoId = extractYouTubeId(document.getElementById('pitch-url').value.trim());
+            if (!title || !videoId) return alert('Enter a song title and valid YouTube URL or 11-char ID.');
+            const extras = generateSetExtras(title, state.playerName, 1);
+            const id = 'enc_' + Date.now();
+            const item = { id, title, videoId, backups: [], votes: 1, voters: { [state.playerId]: true }, pitchedBy: state.playerName, shoutout: extras.shoutout, q: extras.q, opts: extras.opts, ans: extras.ans };
+            state.encoreList.push(item); syncPlayerToFirebase(25, { pitch: true });
+            if (db && firebaseConnected) db.ref(`festival/encoreQueue/${id}`).set(item);
             logEvent('track_pitched', { trackTitle: title, videoId });
-            document.getElementById('pitch-title').value = '';
-            document.getElementById('pitch-url').value = '';
-            saveState();
-            renderAll();
+            document.getElementById('pitch-title').value = ''; document.getElementById('pitch-url').value = '';
+            saveState(); renderAll();
         }
 
         function renderSetlistArchive() {
             const container = document.getElementById('setlist-container');
-            container.innerHTML = '';
             const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
-
-            FESTIVAL_SETLIST.forEach((item, idx) => {
-                const isToday = idx === todayIdx;
-                const isActive = state.activeKey === ('day_' + idx);
-                const row = document.createElement('div');
-                row.className = 'track-row';
-                row.style.cursor = 'pointer';
-                if (isActive) {
-                    row.style.borderColor = 'var(--stage-gold)';
-                    row.style.background = 'var(--stage-card-elevated)';
-                } else if (isToday) {
-                    row.style.borderColor = 'var(--sunset-amber)';
-                }
-
-                row.innerHTML = `
-                    <div class="track-row-left">
-                        <img class="thumb-img" src="https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg" alt="Set">
-                        <div style="min-width:0;">
-                            <div style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                Day ${item.day}: ${escapeHtml(item.title)}
-                            </div>
-                            <div style="color:var(--text-muted); font-size:0.75rem; margin-top:0.2rem;">
-                                <span class="theme-chip">${escapeHtml(item.theme)}</span>
-                                ${isToday ? '• ⭐ TODAY\'S SCHEDULED SET' : ''}
-                                ${isActive ? '• 🎸 ON STAGE' : ''}
-                            </div>
-                        </div>
-                    </div>
-                    <span style="color:var(--stage-gold); font-weight:800; font-size:0.78rem; white-space:nowrap;">▶ Play</span>
-                `;
-
-                row.onclick = () => {
-                    state.setlistIndex = idx;
-                    state.activeKey = 'day_' + idx;
-                    state.activeTrack = {
-                        badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`,
-                        title: item.title,
-                        videoId: item.videoId,
-                        backups: item.backups || [],
-                        shoutout: item.shoutout,
-                        q: item.q,
-                        opts: item.opts,
-                        ans: item.ans
-                    };
-                    logEvent('setlist_selected', { day: item.day, trackTitle: item.title });
-                    saveState();
-                    renderAll();
-                    switchTab('stage');
-                };
-
-                container.appendChild(row);
-            });
+            container.innerHTML = FESTIVAL_SETLIST.map((item, idx) => `
+                <div class="track-row" style="cursor:pointer; ${state.activeKey === ('day_' + idx) ? 'border-color:var(--stage-gold);' : (idx === todayIdx ? 'border-color:var(--sunset-amber);' : '')}" onclick="selectSetlistDay(${idx})">
+                    <div class="track-row-left"><img class="thumb-img" src="https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg" alt="Set"><div style="min-width:0;"><div style="font-weight:700; font-size:0.88rem;">Day ${item.day}: ${escapeHtml(item.title)}</div><div style="color:var(--text-muted); font-size:0.74rem; margin-top:0.2rem;"><span class="theme-chip">${escapeHtml(item.theme)}</span> ${idx === todayIdx ? '• ⭐ TODAY' : ''}</div></div></div>
+                    <span style="color:var(--stage-gold); font-weight:800; font-size:0.78rem;">▶ Play</span>
+                </div>
+            `).join('');
+        }
+        function selectSetlistDay(idx) {
+            const item = FESTIVAL_SETLIST[idx];
+            state.setlistIndex = idx; state.activeKey = 'day_' + idx;
+            state.activeTrack = { key: 'day_' + idx, badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`, title: item.title, videoId: item.videoId, backups: item.backups || [], shoutout: item.shoutout, q: item.q, opts: item.opts, ans: item.ans };
+            logEvent('setlist_selected', { day: item.day, trackTitle: item.title });
+            saveState(); renderAll(); switchTab('stage');
         }
 
         function renderStats() {
-            let totalReactions = 0;
-            Object.values(state.reactions || {}).forEach(r => {
-                totalReactions += (r.fire || 0) + (r.horn || 0) + (r.dance || 0) + (r.encore || 0);
-            });
-
-            let solvedCount = 0;
-            let lockedCount = 0;
-            Object.values(state.triviaProgress || {}).forEach(p => {
-                if (p.solved) solvedCount += 1;
-                else if (p.tries <= 0) lockedCount += 1;
-            });
-
-            document.getElementById('kpi-reactions').textContent = totalReactions;
+            let totalRx = 0, solved = 0, locked = 0;
+            Object.values(state.reactions || {}).forEach(r => { totalRx += (r.fire || 0) + (r.horn || 0) + (r.dance || 0) + (r.encore || 0); });
+            Object.values(state.triviaProgress || {}).forEach(p => { if (p.solved) solved += 1; else if (p.tries <= 0) locked += 1; });
+            document.getElementById('kpi-reactions').textContent = totalRx;
             document.getElementById('kpi-fallbacks').textContent = state.metrics.fallbackClicks || 0;
-            document.getElementById('kpi-trivia').textContent = `${solvedCount} / ${lockedCount}`;
+            document.getElementById('kpi-trivia').textContent = `${solved} / ${locked}`;
             document.getElementById('kpi-promos').textContent = state.metrics.promotions || 0;
-
-            const logContainer = document.getElementById('event-log-list');
-            logContainer.innerHTML = '';
-
-            if (!state.events.length) {
-                logContainer.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem;">No events recorded yet.</div>';
-                return;
-            }
-
-            state.events.slice(0, 25).forEach(ev => {
-                const div = document.createElement('div');
-                div.className = 'event-item';
-                div.innerHTML = `
-                    <span><strong style="color:var(--sunset-amber);">${escapeHtml(ev.type)}</strong> • ${escapeHtml(ev.trackTitle)}</span>
-                    <span style="color:var(--text-muted); white-space:nowrap;">${escapeHtml(ev.time)}</span>
-                `;
-                logContainer.appendChild(div);
-            });
+            document.getElementById('event-log-list').innerHTML = state.events.length ? state.events.slice(0, 25).map(ev =>
+                `<div class="event-item"><span><strong style="color:var(--sunset-amber);">${escapeHtml(ev.type)}</strong> (${escapeHtml(ev.actor || 'Guest')}) • ${escapeHtml(ev.trackTitle)}</span><span style="color:var(--text-muted);">${escapeHtml(ev.time)}</span></div>`
+            ).join('') : '<div style="color:var(--text-muted); font-size:0.84rem;">No events recorded yet.</div>';
         }
 
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag] || tag));
+        function openFeedbackModal() { document.getElementById('feedback-modal').classList.add('open'); }
+        function submitFeedback() {
+            const msg = document.getElementById('fb-message').value.trim();
+            if (!msg) return alert('Write a quick note first.');
+            const item = { author: state.playerName || 'Anonymous Camper', category: document.getElementById('fb-category').value, message: msg, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+            state.feedbackList.unshift(item);
+            if (db && firebaseConnected) db.ref('festival/feedback').push(item);
+            document.getElementById('fb-message').value = '';
+            saveState(); renderAdminFeedback(); closeModal('feedback-modal'); alert('Feedback saved!');
         }
 
-        loadState();
-        renderAll();
-        loadYouTubeApi();
+        function openAdminModal() {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-lock-view').style.display = 'flex';
+            document.getElementById('admin-controls-view').style.display = 'none';
+            document.getElementById('admin-day-select').innerHTML = FESTIVAL_SETLIST.map((item, idx) => `<option value="${idx}">Day ${item.day}: ${escapeHtml(item.title)}</option>`).join('');
+            renderAdminFeedback();
+            document.getElementById('admin-modal').classList.add('open');
+        }
+        function unlockAdmin() {
+            if (document.getElementById('admin-pin-input').value.trim() !== ADMIN_PIN) return alert('Incorrect PIN.');
+            document.getElementById('admin-lock-view').style.display = 'none';
+            document.getElementById('admin-controls-view').style.display = 'flex';
+        }
+        function adminPushHeadliner() {
+            const idx = parseInt(document.getElementById('admin-day-select').value, 10) || 0;
+            const item = FESTIVAL_SETLIST[idx];
+            const pushed = { key: 'admin_' + Date.now(), badge: `ADMIN HEADLINER • DAY ${item.day} (${item.theme})`, title: item.title, videoId: item.videoId, backups: item.backups || [], shoutout: item.shoutout, q: item.q, opts: item.opts, ans: item.ans };
+            state.setlistIndex = idx; state.activeKey = pushed.key; state.activeTrack = pushed;
+            if (db && firebaseConnected) db.ref('festival/headliner').set(pushed);
+            logEvent('admin_pushed_headliner', { trackTitle: item.title });
+            saveState(); renderAll(); closeModal('admin-modal'); switchTab('stage');
+        }
+        function adminResetEncore() {
+            state.encoreList = JSON.parse(JSON.stringify(DEFAULT_ENCORE));
+            if (db && firebaseConnected) { const map = {}; state.encoreList.forEach(e => { map[e.id] = e; }); db.ref('festival/encoreQueue').set(map); }
+            saveState(); renderEncoreBoard(); alert('Encore queue reset.');
+        }
+        function adminResetScores() {
+            state.players = JSON.parse(JSON.stringify(DEFAULT_CREW)); state.points = 100;
+            if (db && firebaseConnected) db.ref('festival/players').set(state.players);
+            saveState(); renderAll(); alert('Scores reset.');
+        }
+        function renderAdminFeedback() {
+            const box = document.getElementById('admin-feedback-list');
+            if (!box) return;
+            box.innerHTML = state.feedbackList.length ? state.feedbackList.map(f => `<div class="event-item" style="flex-direction:column; gap:0.2rem;"><div><strong style="color:var(--stage-gold);">${escapeHtml(f.author)}</strong> • ${escapeHtml(f.category)}</div><div>${escapeHtml(f.message)}</div></div>`).join('') : '<div style="color:var(--text-muted); font-size:0.8rem;">No feedback yet.</div>';
+        }
+
+        function bootFestivalApp() {
+            if (appBooted) return;
+            appBooted = true;
+            loadState(); initFirebase(); renderAll(); loadYouTubeApi();
+        }
+        function applySoloGate() {
+            const unlocked = !SOLO_LOCK_ENABLED || sessionStorage.getItem(SOLO_UNLOCK_KEY) === "1";
+            document.getElementById("solo-gate-screen").classList.toggle("active", !unlocked);
+            document.getElementById("festival-shell").classList.toggle("active", unlocked);
+            if (unlocked) bootFestivalApp();
+        }
+        function unlockSoloGate() {
+            const pin = document.getElementById("solo-pin-input").value.trim();
+            const errEl = document.getElementById("solo-gate-error");
+            if (pin !== SOLO_PIN) { errEl.textContent = "Incorrect tester PIN."; return; }
+            errEl.textContent = "";
+            sessionStorage.setItem(SOLO_UNLOCK_KEY, "1");
+            applySoloGate();
+        }
+
+        applySoloGate();
     </script>
 </body>
 </html>
