@@ -146,7 +146,11 @@
             border: 1px solid rgba(253, 224, 71, 0.3);
             white-space: nowrap;
         }
-        .yt-fallback-link:hover { background: rgba(253, 224, 71, 0.18); }
+        .yt-fallback-link:hover, .yt-fallback-link.highlighted {
+            background: linear-gradient(135deg, var(--sunset-amber), var(--festival-coral));
+            color: #090d16;
+            border-color: var(--stage-gold);
+        }
 
         .video-wrapper {
             position: relative;
@@ -158,13 +162,42 @@
             border: 1px solid rgba(245, 158, 11, 0.3);
             margin-bottom: 0.75rem;
         }
-        .video-wrapper iframe {
+        .video-wrapper iframe,
+        .video-wrapper #yt-player-host {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             border: 0;
+        }
+
+        .embed-error-banner {
+            display: none;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(249, 115, 22, 0.6);
+            border-radius: 0.6rem;
+            padding: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+        .embed-error-banner.visible { display: block; }
+        .embed-error-title {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: var(--stage-gold);
+            margin-bottom: 0.3rem;
+        }
+        .embed-error-msg {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            margin-bottom: 0.65rem;
+            line-height: 1.35;
+        }
+        .recovery-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
         }
 
         .shoutout-box {
@@ -326,7 +359,6 @@
             font-size: 0.88rem;
         }
 
-        /* Analytics Readout */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -392,7 +424,16 @@
                 </div>
 
                 <div class="video-wrapper">
-                    <iframe id="yt-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    <div id="yt-player-host"></div>
+                </div>
+
+                <div class="embed-error-banner" id="embed-error-banner">
+                    <div class="embed-error-title" id="embed-error-title">Stage Embed Blocked</div>
+                    <div class="embed-error-msg" id="embed-error-msg">This track cannot play inside the festival frame. Open it directly on YouTube or jump to the next setlist track.</div>
+                    <div class="recovery-actions">
+                        <a class="yt-fallback-link highlighted" id="banner-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
+                        <button class="action-btn" onclick="playNextSetlistTrack()">⏭ Play Next Set</button>
+                    </div>
                 </div>
 
                 <div class="shoutout-box" id="player-shoutout"></div>
@@ -497,7 +538,7 @@
             { day: 25, theme: "Throwback Thursday", title: "Red Hot Chili Peppers - Under the Bridge", videoId: "GLvohMXgcBo", shoutout: "John Frusciante's delicate guitar chords building to a choir finale.", q: "Where did producer Rick Rubin find the lyrics?", opts: ["In Anthony Kiedis' notebook", "On a studio napkin", "In a letter"], ans: 0 },
             { day: 26, theme: "Funk Friday", title: "Chic - Good Times", videoId: "eKl6EZShaaw", shoutout: "The bassline that launched hip-hop and disco royalty.", q: "Which group sampled 'Good Times' for 'Rapper's Delight'?", opts: ["Sugarhill Gang", "Run-D.M.C.", "Public Enemy"], ans: 0 },
             { day: 27, theme: "80s Synth Saturday", title: "Prince - 1999", videoId: "rblt256ZwkE", shoutout: "Purple stage lights and Linn LM-1 drum machine magic.", q: "Which drum machine powers the beat of '1999'?", opts: ["Linn LM-1", "Roland TR-808", "Oberheim DMX"], ans: 0 },
-            { day: 28, theme: "Sunday Chill", title: "Bob Marley - Three Little Birds", videoId: "lan-P-_s1eA", shoutout: "Every little thing is gonna be all right.", q: "What inspired the title of 'Three Little Birds'?", opts: ["Birds sitting by Marley's window", "A childhood poem", "Three backup singers"], ans: 0 },
+            { day: 28, theme: "Sunday Chill", title: "Bob Marley - Three Little Birds", videoId: "6-dilxTWuO8", shoutout: "Every little thing is gonna be all right.", q: "What inspired the title of 'Three Little Birds'?", opts: ["Birds sitting by Marley's window", "A childhood poem", "Three backup singers"], ans: 0 },
             { day: 29, theme: "Wildcard Power Jam", title: "The Clash - Rock the Casbah", videoId: "bJ9r8LMU9bQ", shoutout: "Punk energy meets infectious dance-rock piano.", q: "Which Clash member composed the piano, drum, and bass parts?", opts: ["Topper Headon", "Joe Strummer", "Mick Jones"], ans: 0 },
             { day: 30, theme: "Grand Finale", title: "Queen - Bohemian Rhapsody", videoId: "fJ9rUzIMcZQ", shoutout: "Festival grand finale! Six minutes of operatic rock history.", q: "Roughly how many vocal overdubs created the operatic section?", opts: ["180", "40", "500"], ans: 0 }
         ];
@@ -511,6 +552,7 @@
             points: 100,
             activeTrack: null,
             activeKey: "day_0",
+            setlistIndex: 0,
             reactions: {},
             triviaProgress: {},
             encoreList: [],
@@ -518,7 +560,10 @@
             events: []
         };
 
-        // On-demand local generator for pitched / promoted festival tracks
+        let ytPlayer = null;
+        let ytApiReady = false;
+        let pendingVideoId = null;
+
         function generateSetExtras(title, pitchedBy, votes = 1) {
             return {
                 shoutout: `Encore spotlight for "${title}"—pitched by ${pitchedBy} and lighting up the festival grounds (${votes} ${votes === 1 ? 'vote' : 'votes'}).`,
@@ -541,19 +586,21 @@
         }
 
         function loadState() {
+            const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
             const saved = localStorage.getItem('udd_festival_v1');
             if (saved) {
                 const parsed = JSON.parse(saved);
                 state = {
                     ...state,
                     ...parsed,
+                    setlistIndex: typeof parsed.setlistIndex === 'number' ? parsed.setlistIndex : todayIdx,
                     metrics: { fallbackClicks: 0, promotions: 0, ...(parsed.metrics || {}) },
                     events: Array.isArray(parsed.events) ? parsed.events : []
                 };
             } else {
-                const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
                 const todayItem = FESTIVAL_SETLIST[todayIdx];
                 state.activeKey = 'day_' + todayIdx;
+                state.setlistIndex = todayIdx;
                 state.activeTrack = {
                     badge: `MAIN STAGE • DAY ${todayItem.day} (${todayItem.theme})`,
                     title: todayItem.title,
@@ -575,10 +622,12 @@
 
         function resetFestivalState() {
             localStorage.removeItem('udd_festival_v1');
+            const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
             state = {
                 points: 100,
                 activeTrack: null,
-                activeKey: "day_0",
+                activeKey: "day_" + todayIdx,
+                setlistIndex: todayIdx,
                 reactions: {},
                 triviaProgress: {},
                 encoreList: [],
@@ -596,6 +645,84 @@
             if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
             const match = clean.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([a-zA-Z0-9_-]{11})/);
             return match ? match[1] : '';
+        }
+
+        function clearEmbedError() {
+            document.getElementById('embed-error-banner').classList.remove('visible');
+            document.getElementById('player-yt-link').classList.remove('highlighted');
+        }
+
+        function handlePlayerError(event) {
+            const code = event && typeof event.data === 'number' ? event.data : 0;
+            const reasons = {
+                2: "Invalid video ID format.",
+                5: "HTML5 player error on this video.",
+                100: "This video was removed or set to private.",
+                101: "The uploader disabled playback in embedded players.",
+                150: "The uploader disabled playback in embedded players."
+            };
+            document.getElementById('embed-error-title').textContent = `Stage Embed Blocked (Error ${code || 'Playback'})`;
+            document.getElementById('embed-error-msg').textContent =
+                `${reasons[code] || 'This video could not load in the stage embed.'} Open it directly on YouTube or skip to the next setlist track.`;
+            document.getElementById('embed-error-banner').classList.add('visible');
+            document.getElementById('player-yt-link').classList.add('highlighted');
+            logEvent('player_error', { errorCode: code, videoId: state.activeTrack ? state.activeTrack.videoId : '' });
+            saveState();
+            renderStats();
+        }
+
+        function loadYouTubeApi() {
+            if (window.YT && window.YT.Player) {
+                ytApiReady = true;
+                ensurePlayer(pendingVideoId);
+                return;
+            }
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(tag);
+        }
+
+        window.onYouTubeIframeAPIReady = function() {
+            ytApiReady = true;
+            ensurePlayer(pendingVideoId);
+        };
+
+        function ensurePlayer(videoId) {
+            const cleanId = extractYouTubeId(videoId) || 'dQw4w9WgXcQ';
+            pendingVideoId = cleanId;
+            if (!ytApiReady || !window.YT || !window.YT.Player) return;
+
+            if (!ytPlayer) {
+                ytPlayer = new window.YT.Player('yt-player-host', {
+                    videoId: cleanId,
+                    playerVars: { rel: 0, playsinline: 1 },
+                    events: {
+                        onError: handlePlayerError
+                    }
+                });
+            } else if (typeof ytPlayer.cueVideoById === 'function') {
+                ytPlayer.cueVideoById(cleanId);
+            }
+        }
+
+        function playNextSetlistTrack() {
+            const nextIdx = ((typeof state.setlistIndex === 'number' ? state.setlistIndex : 0) + 1) % FESTIVAL_SETLIST.length;
+            const item = FESTIVAL_SETLIST[nextIdx];
+            state.setlistIndex = nextIdx;
+            state.activeKey = 'day_' + nextIdx;
+            state.activeTrack = {
+                badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`,
+                title: item.title,
+                videoId: item.videoId,
+                shoutout: item.shoutout,
+                q: item.q,
+                opts: item.opts,
+                ans: item.ans
+            };
+            logEvent('next_set_skipped', { day: item.day, trackTitle: item.title });
+            saveState();
+            renderAll();
+            switchTab('stage');
         }
 
         function switchTab(tabName) {
@@ -616,19 +743,18 @@
         }
 
         function renderStage() {
+            clearEmbedError();
             const t = state.activeTrack;
             const cleanId = extractYouTubeId(t.videoId) || 'dQw4w9WgXcQ';
+            const watchUrl = `https://www.youtube.com/watch?v=${cleanId}`;
 
             document.getElementById('stage-status-badge').textContent = t.badge || 'MAIN STAGE • FEATURED SET';
             document.getElementById('player-title').textContent = t.title;
             document.getElementById('player-shoutout').textContent = t.shoutout;
-            document.getElementById('player-yt-link').href = `https://www.youtube.com/watch?v=${cleanId}`;
+            document.getElementById('player-yt-link').href = watchUrl;
+            document.getElementById('banner-yt-link').href = watchUrl;
 
-            const iframe = document.getElementById('yt-iframe');
-            const targetSrc = `https://www.youtube.com/embed/${cleanId}?rel=0`;
-            if (iframe.src !== targetSrc) {
-                iframe.src = targetSrc;
-            }
+            ensurePlayer(cleanId);
 
             const rx = state.reactions[state.activeKey] || { fire: 0, horn: 0, dance: 0, encore: 0 };
             document.getElementById('rx-fire').textContent = rx.fire || 0;
@@ -837,6 +963,7 @@
                 `;
 
                 row.onclick = () => {
+                    state.setlistIndex = idx;
                     state.activeKey = 'day_' + idx;
                     state.activeTrack = {
                         badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`,
@@ -902,6 +1029,7 @@
 
         loadState();
         renderAll();
+        loadYouTubeApi();
     </script>
 </body>
 </html>
