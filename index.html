@@ -429,7 +429,7 @@
 
                 <div class="embed-error-banner" id="embed-error-banner">
                     <div class="embed-error-title" id="embed-error-title">Stage Embed Blocked</div>
-                    <div class="embed-error-msg" id="embed-error-msg">This track cannot play inside the festival frame. Open it directly on YouTube or jump to the next setlist track.</div>
+                    <div class="embed-error-msg" id="embed-error-msg">All embedded sources for this track were blocked. Open it directly on YouTube or jump to the next setlist track.</div>
                     <div class="recovery-actions">
                         <a class="yt-fallback-link highlighted" id="banner-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener" onclick="recordFallbackClick()">▶ Watch on YouTube</a>
                         <button class="action-btn" onclick="playNextSetlistTrack()">⏭ Play Next Set</button>
@@ -510,42 +510,43 @@
     <script>
         const VOTE_GOAL = 3;
 
+        // Each setlist entry supports primary videoId + backup candidates for automatic embed failover
         const FESTIVAL_SETLIST = [
-            { day: 1, theme: "Motown Monday", title: "Stevie Wonder - Sir Duke", videoId: "s7D_ZOiI4vI", shoutout: "Opening the festival with Stevie Wonder's joyful brass tribute to Duke Ellington!", q: "Who is the primary jazz pioneer honored in 'Sir Duke'?", opts: ["Duke Ellington", "Miles Davis", "Louis Armstrong"], ans: 0 },
-            { day: 2, theme: "Timeless Tuesday", title: "Fleetwood Mac - The Chain", videoId: "JDG2GHq_fO4", shoutout: "That iconic bassline breakdown brings the whole festival field together.", q: "What is unique about the songwriting credit for 'The Chain'?", opts: ["Written solo by Stevie Nicks", "All five band members share credit", "Adapted from a folk hymn"], ans: 1 },
-            { day: 3, theme: "One-Hit Wednesday", title: "A-ha - Take On Me", videoId: "djV11Xbc914", shoutout: "Morten Harket's soaring falsetto and classic 1985 pencil-sketch animation.", q: "What animation style made the 'Take On Me' video famous?", opts: ["Rotoscoping", "Claymation", "CGI"], ans: 0 },
-            { day: 4, theme: "Throwback Thursday", title: "Weezer - Buddy Holly", videoId: "kemivUKb4f4", shoutout: "1994 power-pop crunch straight from Arnold's Diner.", q: "Which classic TV show set was recreated in the music video?", opts: ["Happy Days", "The Brady Bunch", "Cheers"], ans: 0 },
-            { day: 5, theme: "Funk Friday", title: "Earth, Wind & Fire - September", videoId: "Gs069dndIYk", shoutout: "Friday night horns! Impossible to stand still when that groove drops.", q: "What did co-writer Allee Willis say 'ba-de-ya' means?", opts: ["Swahili for joy", "Nothing—it just feels great", "Maurice White's nickname"], ans: 1 },
-            { day: 6, theme: "80s Synth Saturday", title: "Rick Astley - Never Gonna Give You Up", videoId: "dQw4w9WgXcQ", shoutout: "Saturday night festival staple—pure 1987 dance-pop perfection.", q: "Which production trio created this 1987 smash hit?", opts: ["Stock Aitken Waterman", "Jam & Lewis", "The Dust Brothers"], ans: 0 },
-            { day: 7, theme: "Sunday Chill", title: "Bill Withers - Lovely Day", videoId: "bEeaS6fuUoA", shoutout: "Easy Sunday morning sunshine with one of soul music's longest held notes.", q: "How long does Bill Withers hold the high note near the end?", opts: ["10 seconds", "18 seconds", "25 seconds"], ans: 1 },
-            { day: 8, theme: "Motown Monday", title: "The Temptations - Ain't Too Proud to Beg", videoId: "3s3SNHIH0i0", shoutout: "Raw Motown grit and unstoppable rhythm section energy.", q: "Why was the track pitched higher than David Ruffin's comfort zone?", opts: ["To bring out a raw, pleading grit", "Sheet music typo", "Tape speed error"], ans: 0 },
-            { day: 9, theme: "Timeless Tuesday", title: "Led Zeppelin - Ramble On", videoId: "a3HemKGDavw", shoutout: "Acoustic warmth meets thunderous stadium rock riffs.", q: "Which fantasy world is referenced in the lyrics of 'Ramble On'?", opts: ["Middle-earth (Mordor & Gollum)", "Narnia", "Westeros"], ans: 0 },
-            { day: 10, theme: "One-Hit Wednesday", title: "Dexys Midnight Runners - Come On Eileen", videoId: "rVmtbO8Awh4", shoutout: "Celtic fiddles and a tempo acceleration that gets the whole crowd jumping.", q: "Which folk instrument drives the intro of 'Come On Eileen'?", opts: ["Fiddle", "Banjo", "Bagpipes"], ans: 0 },
-            { day: 11, theme: "Throwback Thursday", title: "Outkast - Hey Ya!", videoId: "PWgvGjAhvIw", shoutout: "André 3000 turning the festival grounds into a 2003 dance party.", q: "Which camera company issued a warning after this song came out?", opts: ["Polaroid", "Kodak", "Nikon"], ans: 0 },
-            { day: 12, theme: "Funk Friday", title: "Kool & The Gang - Get Down On It", videoId: "qchPLaiKocI", shoutout: "Smooth 1981 basslines to launch the second festival weekend.", q: "In what year was 'Get Down On It' released?", opts: ["1977", "1981", "1986"], ans: 1 },
-            { day: 13, theme: "80s Synth Saturday", title: "Tears for Fears - Everybody Wants to Rule the World", videoId: "aGCdLKXNF3w", shoutout: "Sparkling Roland synths and a driving shuffle beat.", q: "What rhythm feel gives this 1985 classic its forward momentum?", opts: ["12/8 shuffle", "3/4 waltz", "5/4 time"], ans: 0 },
-            { day: 14, theme: "Sunday Chill", title: "Paul Simon - You Can Call Me Al", videoId: "uq-gYOrU8bA", shoutout: "Upbeat Graceland brass and a legendary slap-bass solo.", q: "Who co-starred with Paul Simon in the deadpan music video?", opts: ["Chevy Chase", "Steve Martin", "Bill Murray"], ans: 0 },
-            { day: 15, theme: "Motown Monday", title: "Marvin Gaye - What's Going On", videoId: "H-kA3UtBj4M", shoutout: "Timeless soul mastery at the halfway mark of the festival.", q: "Who initially called this record 'the worst thing I ever heard'?", opts: ["Berry Gordy", "Quincy Jones", "Smokey Robinson"], ans: 0 },
-            { day: 16, theme: "Timeless Tuesday", title: "Queen - Don't Stop Me Now", videoId: "HgzGwKwLmgM", shoutout: "Freddie Mercury's unstoppable piano rocket fuel.", q: "A 2015 neuroscience study crowned this track what?", opts: ["The world's happiest song", "The loudest rock single", "The fastest pop tempo"], ans: 0 },
-            { day: 17, theme: "One-Hit Wednesday", title: "Soft Cell - Tainted Love", videoId: "XZVpR3Pk-r8", shoutout: "Minimalist 1981 synth-pop with classic Northern Soul roots.", q: "Who recorded the original 1964 version of 'Tainted Love'?", opts: ["Gloria Jones", "Dusty Springfield", "Aretha Franklin"], ans: 0 },
-            { day: 18, theme: "Throwback Thursday", title: "Nirvana - In Bloom", videoId: "PbgKEjNBHqM", shoutout: "90s Seattle grunge roaring across the main stage.", q: "What era of TV did the 'In Bloom' music video parody?", opts: ["1960s variety shows", "1980s game shows", "1950s westerns"], ans: 0 },
-            { day: 19, theme: "Funk Friday", title: "The Commodores - Brick House", videoId: "rrBx6mAW3Zg", shoutout: "Heavy funk horns and an unmistakable bass groove.", q: "Who sang lead vocals on 'Brick House' instead of Lionel Richie?", opts: ["Walter Orange", "Milan Williams", "William King"], ans: 0 },
-            { day: 20, theme: "80s Synth Saturday", title: "Michael Jackson - Billie Jean", videoId: "Zi_XLOBDo_Y", shoutout: "One of the most recognizable drum-and-bass intros ever recorded.", q: "On which 1983 TV special did Michael debut the moonwalk?", opts: ["Motown 25", "Live Aid", "Grammy Awards"], ans: 0 },
-            { day: 21, theme: "Sunday Chill", title: "Otis Redding - (Sittin' On) The Dock of the Bay", videoId: "rTVjnBo96Ug", shoutout: "Peaceful acoustic soul and whistling by the water.", q: "What Billboard chart milestone did this track achieve in 1968?", opts: ["First posthumous #1 single", "Longest #1 streak", "First live #1 single"], ans: 0 },
-            { day: 22, theme: "Motown Monday", title: "Aretha Franklin - Respect", videoId: "6FOUqQt3Kg0", shoutout: "The Queen of Soul commanding the stage.", q: "Who originally wrote and recorded 'Respect'?", opts: ["Otis Redding", "Sam Cooke", "Ray Charles"], ans: 0 },
-            { day: 23, theme: "Timeless Tuesday", title: "Tom Petty - Free Fallin'", videoId: "1lWJXDG2i0A", shoutout: "Windows-down acoustic rock anthem.", q: "Who co-wrote and produced 'Free Fallin'' with Tom Petty?", opts: ["Jeff Lynne", "Bob Dylan", "George Harrison"], ans: 0 },
-            { day: 24, theme: "One-Hit Wednesday", title: "Chumbawamba - Tubthumping", videoId: "2H5uWRjFsGc", shoutout: "Ultimate festival sing-along chorus!", q: "In which English city was Chumbawamba formed?", opts: ["Burnley", "London", "Manchester"], ans: 0 },
-            { day: 25, theme: "Throwback Thursday", title: "Red Hot Chili Peppers - Under the Bridge", videoId: "GLvohMXgcBo", shoutout: "John Frusciante's delicate guitar chords building to a choir finale.", q: "Where did producer Rick Rubin find the lyrics?", opts: ["In Anthony Kiedis' notebook", "On a studio napkin", "In a letter"], ans: 0 },
-            { day: 26, theme: "Funk Friday", title: "Chic - Good Times", videoId: "eKl6EZShaaw", shoutout: "The bassline that launched hip-hop and disco royalty.", q: "Which group sampled 'Good Times' for 'Rapper's Delight'?", opts: ["Sugarhill Gang", "Run-D.M.C.", "Public Enemy"], ans: 0 },
-            { day: 27, theme: "80s Synth Saturday", title: "Prince - 1999", videoId: "rblt256ZwkE", shoutout: "Purple stage lights and Linn LM-1 drum machine magic.", q: "Which drum machine powers the beat of '1999'?", opts: ["Linn LM-1", "Roland TR-808", "Oberheim DMX"], ans: 0 },
-            { day: 28, theme: "Sunday Chill", title: "Bob Marley - Three Little Birds", videoId: "6-dilxTWuO8", shoutout: "Every little thing is gonna be all right.", q: "What inspired the title of 'Three Little Birds'?", opts: ["Birds sitting by Marley's window", "A childhood poem", "Three backup singers"], ans: 0 },
-            { day: 29, theme: "Wildcard Power Jam", title: "The Clash - Rock the Casbah", videoId: "bJ9r8LMU9bQ", shoutout: "Punk energy meets infectious dance-rock piano.", q: "Which Clash member composed the piano, drum, and bass parts?", opts: ["Topper Headon", "Joe Strummer", "Mick Jones"], ans: 0 },
-            { day: 30, theme: "Grand Finale", title: "Queen - Bohemian Rhapsody", videoId: "fJ9rUzIMcZQ", shoutout: "Festival grand finale! Six minutes of operatic rock history.", q: "Roughly how many vocal overdubs created the operatic section?", opts: ["180", "40", "500"], ans: 0 }
+            { day: 1, theme: "Motown Monday", title: "Stevie Wonder - Sir Duke", videoId: "s7D_ZOiI4vI", backups: ["6sIjSNWRcDI", "dQw4w9WgXcQ"], shoutout: "Opening the festival with Stevie Wonder's joyful brass tribute to Duke Ellington!", q: "Who is the primary jazz pioneer honored in 'Sir Duke'?", opts: ["Duke Ellington", "Miles Davis", "Louis Armstrong"], ans: 0 },
+            { day: 2, theme: "Timeless Tuesday", title: "Fleetwood Mac - The Chain", videoId: "JDG2GHq_fO4", backups: ["kBYJEQGPPkA", "dQw4w9WgXcQ"], shoutout: "That iconic bassline breakdown brings the whole festival field together.", q: "What is unique about the songwriting credit for 'The Chain'?", opts: ["Written solo by Stevie Nicks", "All five band members share credit", "Adapted from a folk hymn"], ans: 1 },
+            { day: 3, theme: "One-Hit Wednesday", title: "A-ha - Take On Me", videoId: "djV11Xbc914", backups: ["_EXxhtioh4w", "dQw4w9WgXcQ"], shoutout: "Morten Harket's soaring falsetto and classic 1985 pencil-sketch animation.", q: "What animation style made the 'Take On Me' video famous?", opts: ["Rotoscoping", "Claymation", "CGI"], ans: 0 },
+            { day: 4, theme: "Throwback Thursday", title: "Weezer - Buddy Holly", videoId: "kemivUKb4f4", backups: ["fi0Nnl-O0eI", "dQw4w9WgXcQ"], shoutout: "1994 power-pop crunch straight from Arnold's Diner.", q: "Which classic TV show set was recreated in the music video?", opts: ["Happy Days", "The Brady Bunch", "Cheers"], ans: 0 },
+            { day: 5, theme: "Funk Friday", title: "Earth, Wind & Fire - September", videoId: "Gs069dndIYk", backups: ["3cSHYbL0X7M", "dQw4w9WgXcQ"], shoutout: "Friday night horns! Impossible to stand still when that groove drops.", q: "What did co-writer Allee Willis say 'ba-de-ya' means?", opts: ["Swahili for joy", "Nothing—it just feels great", "Maurice White's nickname"], ans: 1 },
+            { day: 6, theme: "80s Synth Saturday", title: "Rick Astley - Never Gonna Give You Up", videoId: "dQw4w9WgXcQ", backups: ["y6120QOlsfU"], shoutout: "Saturday night festival staple—pure 1987 dance-pop perfection.", q: "Which production trio created this 1987 smash hit?", opts: ["Stock Aitken Waterman", "Jam & Lewis", "The Dust Brothers"], ans: 0 },
+            { day: 7, theme: "Sunday Chill", title: "Bill Withers - Lovely Day", videoId: "bEeaS6fuUoA", backups: ["f2JuxM-snPc", "dQw4w9WgXcQ"], shoutout: "Easy Sunday morning sunshine with one of soul music's longest held notes.", q: "How long does Bill Withers hold the high note near the end?", opts: ["10 seconds", "18 seconds", "25 seconds"], ans: 1 },
+            { day: 8, theme: "Motown Monday", title: "The Temptations - Ain't Too Proud to Beg", videoId: "3s3SNHIH0i0", backups: ["2_fD1j9R8V0", "dQw4w9WgXcQ"], shoutout: "Raw Motown grit and unstoppable rhythm section energy.", q: "Why was the track pitched higher than David Ruffin's comfort zone?", opts: ["To bring out a raw, pleading grit", "Sheet music typo", "Tape speed error"], ans: 0 },
+            { day: 9, theme: "Timeless Tuesday", title: "Led Zeppelin - Ramble On", videoId: "a3HemKGDavw", backups: ["uKi96fCQVok", "dQw4w9WgXcQ"], shoutout: "Acoustic warmth meets thunderous stadium rock riffs.", q: "Which fantasy world is referenced in the lyrics of 'Ramble On'?", opts: ["Middle-earth (Mordor & Gollum)", "Narnia", "Westeros"], ans: 0 },
+            { day: 10, theme: "One-Hit Wednesday", title: "Dexys Midnight Runners - Come On Eileen", videoId: "rVmtbO8Awh4", backups: ["oc-P8oIwEBg", "dQw4w9WgXcQ"], shoutout: "Celtic fiddles and a tempo acceleration that gets the whole crowd jumping.", q: "Which folk instrument drives the intro of 'Come On Eileen'?", opts: ["Fiddle", "Banjo", "Bagpipes"], ans: 0 },
+            { day: 11, theme: "Throwback Thursday", title: "Outkast - Hey Ya!", videoId: "PWgvGjAhvIw", backups: ["8mGBaXPlri8", "dQw4w9WgXcQ"], shoutout: "André 3000 turning the festival grounds into a 2003 dance party.", q: "Which camera company issued a warning after this song came out?", opts: ["Polaroid", "Kodak", "Nikon"], ans: 0 },
+            { day: 12, theme: "Funk Friday", title: "Kool & The Gang - Get Down On It", videoId: "qchPLaiKocI", backups: ["I_izBFh5hdo", "dQw4w9WgXcQ"], shoutout: "Smooth 1981 basslines to launch the second festival weekend.", q: "In what year was 'Get Down On It' released?", opts: ["1977", "1981", "1986"], ans: 1 },
+            { day: 13, theme: "80s Synth Saturday", title: "Tears for Fears - Everybody Wants to Rule the World", videoId: "aGCdLKXNF3w", backups: ["R7f189Z0v0Y", "dQw4w9WgXcQ"], shoutout: "Sparkling Roland synths and a driving shuffle beat.", q: "What rhythm feel gives this 1985 classic its forward momentum?", opts: ["12/8 shuffle", "3/4 waltz", "5/4 time"], ans: 0 },
+            { day: 14, theme: "Sunday Chill", title: "Paul Simon - You Can Call Me Al", videoId: "uq-gYOrU8bA", backups: ["X5_s6t2G2pY", "dQw4w9WgXcQ"], shoutout: "Upbeat Graceland brass and a legendary slap-bass solo.", q: "Who co-starred with Paul Simon in the deadpan music video?", opts: ["Chevy Chase", "Steve Martin", "Bill Murray"], ans: 0 },
+            { day: 15, theme: "Motown Monday", title: "Marvin Gaye - What's Going On", videoId: "H-kA3UtBj4M", backups: ["7O2G90K0C8w", "dQw4w9WgXcQ"], shoutout: "Timeless soul mastery at the halfway mark of the festival.", q: "Who initially called this record 'the worst thing I ever heard'?", opts: ["Berry Gordy", "Quincy Jones", "Smokey Robinson"], ans: 0 },
+            { day: 16, theme: "Timeless Tuesday", title: "Queen - Don't Stop Me Now", videoId: "HgzGwKwLmgM", backups: ["iUBWNf40_uU", "dQw4w9WgXcQ"], shoutout: "Freddie Mercury's unstoppable piano rocket fuel.", q: "A 2015 neuroscience study crowned this track what?", opts: ["The world's happiest song", "The loudest rock single", "The fastest pop tempo"], ans: 0 },
+            { day: 17, theme: "One-Hit Wednesday", title: "Soft Cell - Tainted Love", videoId: "XZVpR3Pk-r8", backups: ["oRdxUFDoQe0", "dQw4w9WgXcQ"], shoutout: "Minimalist 1981 synth-pop with classic Northern Soul roots.", q: "Who recorded the original 1964 version of 'Tainted Love'?", opts: ["Gloria Jones", "Dusty Springfield", "Aretha Franklin"], ans: 0 },
+            { day: 18, theme: "Throwback Thursday", title: "Nirvana - In Bloom", videoId: "PbgKEjNBHqM", backups: ["hTWKbfoikeg", "dQw4w9WgXcQ"], shoutout: "90s Seattle grunge roaring across the main stage.", q: "What era of TV did the 'In Bloom' music video parody?", opts: ["1960s variety shows", "1980s game shows", "1950s westerns"], ans: 0 },
+            { day: 19, theme: "Funk Friday", title: "The Commodores - Brick House", videoId: "rrBx6mAW3Zg", backups: ["9bZkp7q19f0", "dQw4w9WgXcQ"], shoutout: "Heavy funk horns and an unmistakable bass groove.", q: "Who sang lead vocals on 'Brick House' instead of Lionel Richie?", opts: ["Walter Orange", "Milan Williams", "William King"], ans: 0 },
+            { day: 20, theme: "80s Synth Saturday", title: "Michael Jackson - Billie Jean", videoId: "Zi_XLOBDo_Y", backups: ["sOnqjkJTMaA", "dQw4w9WgXcQ"], shoutout: "One of the most recognizable drum-and-bass intros ever recorded.", q: "On which 1983 TV special did Michael debut the moonwalk?", opts: ["Motown 25", "Live Aid", "Grammy Awards"], ans: 0 },
+            { day: 21, theme: "Sunday Chill", title: "Otis Redding - (Sittin' On) The Dock of the Bay", videoId: "rTVjnBo96Ug", backups: ["uc6f_2PIw5c", "dQw4w9WgXcQ"], shoutout: "Peaceful acoustic soul and whistling by the water.", q: "What Billboard chart milestone did this track achieve in 1968?", opts: ["First posthumous #1 single", "Longest #1 streak", "First live #1 single"], ans: 0 },
+            { day: 22, theme: "Motown Monday", title: "Aretha Franklin - Respect", videoId: "6FOUqQt3Kg0", backups: ["A1PAo7b3Q3E", "dQw4w9WgXcQ"], shoutout: "The Queen of Soul commanding the stage.", q: "Who originally wrote and recorded 'Respect'?", opts: ["Otis Redding", "Sam Cooke", "Ray Charles"], ans: 0 },
+            { day: 23, theme: "Timeless Tuesday", title: "Tom Petty - Free Fallin'", videoId: "1lWJXDG2i0A", backups: ["nQ4_2p8o0tI", "dQw4w9WgXcQ"], shoutout: "Windows-down acoustic rock anthem.", q: "Who co-wrote and produced 'Free Fallin'' with Tom Petty?", opts: ["Jeff Lynne", "Bob Dylan", "George Harrison"], ans: 0 },
+            { day: 24, theme: "One-Hit Wednesday", title: "Chumbawamba - Tubthumping", videoId: "2H5uWRjFsGc", backups: ["LODkVkpaTU8", "dQw4w9WgXcQ"], shoutout: "Ultimate festival sing-along chorus!", q: "In which English city was Chumbawamba formed?", opts: ["Burnley", "London", "Manchester"], ans: 0 },
+            { day: 25, theme: "Throwback Thursday", title: "Red Hot Chili Peppers - Under the Bridge", videoId: "GLvohMXgcBo", backups: ["lwlogyj7nA0", "dQw4w9WgXcQ"], shoutout: "John Frusciante's delicate guitar chords building to a choir finale.", q: "Where did producer Rick Rubin find the lyrics?", opts: ["In Anthony Kiedis' notebook", "On a studio napkin", "In a letter"], ans: 0 },
+            { day: 26, theme: "Funk Friday", title: "Chic - Good Times", videoId: "eKl6EZShaaw", backups: ["rN4TOBxsxIs", "dQw4w9WgXcQ"], shoutout: "The bassline that launched hip-hop and disco royalty.", q: "Which group sampled 'Good Times' for 'Rapper's Delight'?", opts: ["Sugarhill Gang", "Run-D.M.C.", "Public Enemy"], ans: 0 },
+            { day: 27, theme: "80s Synth Saturday", title: "Prince - 1999", videoId: "rblt256ZwkE", backups: ["69X2_0p8m0I", "dQw4w9WgXcQ"], shoutout: "Purple stage lights and Linn LM-1 drum machine magic.", q: "Which drum machine powers the beat of '1999'?", opts: ["Linn LM-1", "Roland TR-808", "Oberheim DMX"], ans: 0 },
+            { day: 28, theme: "Sunday Chill", title: "Bob Marley - Three Little Birds", videoId: "6-dilxTWuO8", backups: ["zaGUr6wOYT8", "dQw4w9WgXcQ"], shoutout: "Every little thing is gonna be all right.", q: "What inspired the title of 'Three Little Birds'?", opts: ["Birds sitting by Marley's window", "A childhood poem", "Three backup singers"], ans: 0 },
+            { day: 29, theme: "Wildcard Power Jam", title: "The Clash - Rock the Casbah", videoId: "bJ9r8LMU9bQ", backups: ["0U13m0H5m9I", "dQw4w9WgXcQ"], shoutout: "Punk energy meets infectious dance-rock piano.", q: "Which Clash member composed the piano, drum, and bass parts?", opts: ["Topper Headon", "Joe Strummer", "Mick Jones"], ans: 0 },
+            { day: 30, theme: "Grand Finale", title: "Queen - Bohemian Rhapsody", videoId: "fJ9rUzIMcZQ", backups: ["vbvyNnwPZQ0", "dQw4w9WgXcQ"], shoutout: "Festival grand finale! Six minutes of operatic rock history.", q: "Roughly how many vocal overdubs created the operatic section?", opts: ["180", "40", "500"], ans: 0 }
         ];
 
         const DEFAULT_ENCORE = [
-            { id: "enc_1", title: "Toto - Africa", videoId: "FTQbiNvZqaY", votes: 2, pitchedBy: "Aunt Sarah", q: "In what year did Toto release 'Africa'?", opts: ["1982", "1985", "1979"], ans: 0 },
-            { id: "enc_2", title: "Creedence Clearwater Revival - Fortunate Son", videoId: "ec0XKhAHR5I", votes: 1, pitchedBy: "Uncle Dad", q: "Which album featured 'Fortunate Son' in 1969?", opts: ["Willy and the Poor Boys", "Cosmo's Factory", "Green River"], ans: 0 }
+            { id: "enc_1", title: "Toto - Africa", videoId: "FTQbiNvZqaY", backups: ["L0MK7qz13bU"], votes: 2, pitchedBy: "Aunt Sarah", q: "In what year did Toto release 'Africa'?", opts: ["1982", "1985", "1979"], ans: 0 },
+            { id: "enc_2", title: "Creedence Clearwater Revival - Fortunate Son", videoId: "ec0XKhAHR5I", backups: ["ZW0p0k2n8A0"], votes: 1, pitchedBy: "Uncle Dad", q: "Which album featured 'Fortunate Son' in 1969?", opts: ["Willy and the Poor Boys", "Cosmo's Factory", "Green River"], ans: 0 }
         ];
 
         let state = {
@@ -563,6 +564,8 @@
         let ytPlayer = null;
         let ytApiReady = false;
         let pendingVideoId = null;
+        let candidateQueue = [];
+        let candidateIdx = 0;
 
         function generateSetExtras(title, pitchedBy, votes = 1) {
             return {
@@ -585,6 +588,20 @@
             if (state.events.length > 60) state.events.length = 60;
         }
 
+        function buildCandidateQueue(track) {
+            const list = [];
+            const pushUnique = (id) => {
+                const clean = extractYouTubeId(id);
+                if (clean && !list.includes(clean)) list.push(clean);
+            };
+            pushUnique(track && track.videoId);
+            if (track && Array.isArray(track.backups)) {
+                track.backups.forEach(pushUnique);
+            }
+            if (!list.length) list.push('dQw4w9WgXcQ');
+            return list;
+        }
+
         function loadState() {
             const todayIdx = (new Date().getDate() - 1) % FESTIVAL_SETLIST.length;
             const saved = localStorage.getItem('udd_festival_v1');
@@ -605,6 +622,7 @@
                     badge: `MAIN STAGE • DAY ${todayItem.day} (${todayItem.theme})`,
                     title: todayItem.title,
                     videoId: todayItem.videoId,
+                    backups: todayItem.backups || [],
                     shoutout: todayItem.shoutout,
                     q: todayItem.q,
                     opts: todayItem.opts,
@@ -654,6 +672,19 @@
 
         function handlePlayerError(event) {
             const code = event && typeof event.data === 'number' ? event.data : 0;
+            const failedId = candidateQueue[candidateIdx] || (state.activeTrack && state.activeTrack.videoId) || '';
+
+            // Try next backup video ID for the same track before surfacing the error banner
+            if (candidateIdx + 1 < candidateQueue.length) {
+                candidateIdx += 1;
+                const nextId = candidateQueue[candidateIdx];
+                logEvent('backup_failover', { errorCode: code, fromId: failedId, toId: nextId });
+                saveState();
+                renderStats();
+                ensurePlayer(nextId);
+                return;
+            }
+
             const reasons = {
                 2: "Invalid video ID format.",
                 5: "HTML5 player error on this video.",
@@ -663,10 +694,10 @@
             };
             document.getElementById('embed-error-title').textContent = `Stage Embed Blocked (Error ${code || 'Playback'})`;
             document.getElementById('embed-error-msg').textContent =
-                `${reasons[code] || 'This video could not load in the stage embed.'} Open it directly on YouTube or skip to the next setlist track.`;
+                `${reasons[code] || 'All embedded sources for this track were blocked.'} Open it directly on YouTube or skip to the next setlist track.`;
             document.getElementById('embed-error-banner').classList.add('visible');
             document.getElementById('player-yt-link').classList.add('highlighted');
-            logEvent('player_error', { errorCode: code, videoId: state.activeTrack ? state.activeTrack.videoId : '' });
+            logEvent('player_error', { errorCode: code, videoId: failedId });
             saveState();
             renderStats();
         }
@@ -714,6 +745,7 @@
                 badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`,
                 title: item.title,
                 videoId: item.videoId,
+                backups: item.backups || [],
                 shoutout: item.shoutout,
                 q: item.q,
                 opts: item.opts,
@@ -745,8 +777,10 @@
         function renderStage() {
             clearEmbedError();
             const t = state.activeTrack;
-            const cleanId = extractYouTubeId(t.videoId) || 'dQw4w9WgXcQ';
-            const watchUrl = `https://www.youtube.com/watch?v=${cleanId}`;
+            candidateQueue = buildCandidateQueue(t);
+            candidateIdx = 0;
+            const primaryId = candidateQueue[0];
+            const watchUrl = `https://www.youtube.com/watch?v=${primaryId}`;
 
             document.getElementById('stage-status-badge').textContent = t.badge || 'MAIN STAGE • FEATURED SET';
             document.getElementById('player-title').textContent = t.title;
@@ -754,7 +788,7 @@
             document.getElementById('player-yt-link').href = watchUrl;
             document.getElementById('banner-yt-link').href = watchUrl;
 
-            ensurePlayer(cleanId);
+            ensurePlayer(primaryId);
 
             const rx = state.reactions[state.activeKey] || { fire: 0, horn: 0, dance: 0, encore: 0 };
             document.getElementById('rx-fire').textContent = rx.fire || 0;
@@ -765,7 +799,7 @@
 
         function recordFallbackClick() {
             state.metrics.fallbackClicks += 1;
-            logEvent('fallback_clicked', { videoId: state.activeTrack.videoId });
+            logEvent('fallback_clicked', { videoId: candidateQueue[candidateIdx] || state.activeTrack.videoId });
             saveState();
             renderStats();
         }
@@ -886,6 +920,7 @@
                     badge: 'ENCORE HEADLINER • CROWD WINNER',
                     title: item.title,
                     videoId: item.videoId,
+                    backups: item.backups || ['dQw4w9WgXcQ'],
                     shoutout: item.shoutout || generated.shoutout,
                     q: item.q || generated.q,
                     opts: item.opts || generated.opts,
@@ -919,6 +954,7 @@
                 id: 'enc_' + Date.now(),
                 title,
                 videoId,
+                backups: ['dQw4w9WgXcQ'],
                 votes: 1,
                 pitchedBy: 'You',
                 shoutout: extras.shoutout,
@@ -969,6 +1005,7 @@
                         badge: `SETLIST ARCHIVE • DAY ${item.day} (${item.theme})`,
                         title: item.title,
                         videoId: item.videoId,
+                        backups: item.backups || [],
                         shoutout: item.shoutout,
                         q: item.q,
                         opts: item.opts,
