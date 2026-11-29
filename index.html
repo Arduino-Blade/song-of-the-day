@@ -639,6 +639,7 @@
         </div>
 
                 <div style="padding:0.55rem 1rem 0 1rem; text-align:center;"><div class="stage-badge" id="stage-status-badge">MAIN STAGE • DAILY DROP</div></div>
+        <div style="display:flex; justify-content:flex-end; padding:0.5rem 1rem 0 1rem;"><button type="button" class="action-btn" onclick="lockSoloGate()" style="padding:0.35rem 0.7rem; font-size:0.78rem;">Sign Out</button></div>
         <div class="nav-tabs">
             <button class="nav-tab active" id="tab-stage" onclick="switchTab('stage')">🎸 Stage</button>
             <button class="nav-tab" id="tab-trivia" onclick="switchTab('trivia')">🎤 Trivia</button>
@@ -1405,6 +1406,25 @@
             appBooted = true;
             loadState(); initFirebase(); renderAll(); loadYouTubeApi();
         }
+        
+        function lockSoloGate() {
+            if (typeof SOLO_UNLOCK_KEY !== "undefined") {
+                sessionStorage.removeItem(SOLO_UNLOCK_KEY);
+            }
+            const pinInput = document.getElementById("solo-pin-input");
+            const errEl = document.getElementById("solo-gate-error");
+            if (pinInput) pinInput.value = "";
+            if (errEl) errEl.textContent = "";
+            if (typeof applySoloGate === "function") {
+                applySoloGate();
+            } else {
+                const gateEl = document.getElementById("solo-gate-screen");
+                const appEl = document.getElementById("festival-app") || document.getElementById("festival-shell") || document.querySelector(".festival-shell");
+                if (gateEl) gateEl.classList.add("active");
+                if (appEl) appEl.classList.add("solo-locked");
+            }
+        }
+
         function applySoloGate() {
         const gateEl = document.getElementById('solo-gate') || document.querySelector('.solo-gate');
         if (gateEl) { gateEl.classList.toggle('unlocked', !isLocked); }
