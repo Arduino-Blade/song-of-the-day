@@ -613,6 +613,34 @@
             text-align: center;
             letter-spacing: 0.14em;
         }
+    
+        /* HARD-LOCK-APP-UNTIL-PIN */
+        body.pin-locked {
+            overflow: hidden !important;
+            height: 100dvh !important;
+            touch-action: none !important;
+        }
+        body.pin-locked #festival-app,
+        body.pin-locked #festival-shell,
+        body.pin-locked .festival-shell,
+        body.pin-locked .nav-tabs,
+        #festival-app.solo-locked,
+        #festival-shell.solo-locked,
+        .festival-shell.solo-locked {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        #solo-gate-screen.active {
+            display: flex !important;
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100dvh !important;
+            z-index: 99999 !important;
+            overflow-y: auto !important;
+            background: var(--bg-night, #0b101b) !important;
+        }
     </style>
 </head>
 <body>
@@ -1425,7 +1453,18 @@
             }
         }
 
+        
+        function syncPinLockBody(unlocked) {
+            document.body.classList.toggle("pin-locked", !unlocked);
+            const appEl = document.getElementById("festival-app") || document.getElementById("festival-shell") || document.querySelector(".festival-shell");
+            if (appEl) {
+                appEl.classList.toggle("solo-locked", !unlocked);
+                appEl.hidden = !unlocked;
+            }
+        }
+
         function applySoloGate() {
+            if (typeof isSoloUnlocked === 'function') { syncPinLockBody(isSoloUnlocked()); }
         const gateEl = document.getElementById('solo-gate') || document.querySelector('.solo-gate');
         if (gateEl) { gateEl.classList.toggle('unlocked', !isLocked); }
             const unlocked = !SOLO_LOCK_ENABLED || sessionStorage.getItem(SOLO_UNLOCK_KEY) === "1";
