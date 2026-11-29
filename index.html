@@ -571,6 +571,48 @@
 #solo-gate[data-unlocked="true"], .solo-gate[data-unlocked="true"] {
     display: none !important;
 }
+    
+        /* CLEAN-SOLO-GATE-HIDE-APP */
+        #festival-app.solo-locked,
+        #festival-shell.solo-locked,
+        .festival-shell.solo-locked {
+            display: none !important;
+        }
+        #solo-gate-screen {
+            display: none;
+            min-height: 100dvh;
+            width: 100%;
+            padding: 1.5rem 1rem;
+            box-sizing: border-box;
+            align-items: center;
+            justify-content: center;
+        }
+        #solo-gate-screen.active {
+            display: flex;
+        }
+        #solo-gate-screen .solo-gate-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--stage-surface, #121929);
+            border: 1.5px solid var(--border, rgba(255, 255, 255, 0.14));
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.72);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        #solo-gate-screen input {
+            background: var(--bg-night, #0b101b);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            padding: 0.68rem 0.85rem;
+            border-radius: 0.55rem;
+            font-size: 0.95rem;
+            text-align: center;
+            letter-spacing: 0.14em;
+        }
     </style>
 </head>
 <body>
