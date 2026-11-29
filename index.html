@@ -575,6 +575,7 @@
             <h1>Uncle Dad's Music Festival</h1>
         </div>
 
+                <div style="padding:0.55rem 1rem 0 1rem; text-align:center;"><div class="stage-badge" id="stage-status-badge">MAIN STAGE • DAILY DROP</div></div>
         <div class="nav-tabs">
             <button class="nav-tab active" id="tab-stage" onclick="switchTab('stage')">🎸 Stage</button>
             <button class="nav-tab" id="tab-trivia" onclick="switchTab('trivia')">🎤 Trivia</button>
@@ -1102,7 +1103,7 @@
             candidateIdx = 0;
             const primaryId = candidateQueue[0] || '';
             const watchUrl = primaryId ? `https://www.youtube.com/watch?v=${primaryId}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(t.title || 'music')}`;
-            document.getElementById('stage-status-badge').textContent = t.badge || 'MAIN STAGE • FEATURED SET';
+            const badgeEl = document.getElementById('stage-status-badge'); if (badgeEl) badgeEl.textContent = t.badge || 'MAIN STAGE • FEATURED SET';
             document.getElementById('player-title').textContent = t.title;
             document.getElementById('player-shoutout').textContent = t.shoutout;
             document.getElementById('player-yt-link').href = watchUrl;
