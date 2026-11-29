@@ -496,6 +496,28 @@
             }
             .kpi-grid { grid-template-columns: repeat(4, 1fr); }
         }
+    
+        .festival-logo {
+            display: block;
+            width: 156px;
+            max-width: 65%;
+            height: auto;
+            margin: 0.25rem auto 0.35rem auto;
+            border-radius: 0.85rem;
+            border: 1px solid rgba(253, 224, 71, 0.28);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
     </style>
 </head>
 <body>
@@ -518,6 +540,9 @@
 
         <div class="header-banner">
             <div class="stage-badge" id="stage-status-badge">MAIN STAGE • DAILY DROP</div>
+            <img class="festival-logo" src="festival-logo.png" alt="Uncle Dad's Music Festival">
+            <h1 class="sr-only">Uncle Dad's Music Festival</h1>
+        </div>
             <h1>Uncle Dad's Music Festival</h1>
         </div>
 
